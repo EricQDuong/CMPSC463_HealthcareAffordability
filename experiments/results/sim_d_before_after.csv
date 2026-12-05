@@ -1,0 +1,4 @@
+scenario,worst_minutes,avg_minutes,median_minutes,pct_residents_within_30,all_mean_cost,all_mean_minutes,rural_mean_cost,rural_mean_minutes,uninsured_mean_cost,uninsured_mean_minutes
+Current clinics,103.4,31.8,35.0,58.0,68.57,40.1,84.69,53.1,66.62,62.3
++5 at greedy k-center sites,50.7,19.1,22.6,76.8,45.76,22.0,55.38,29.8,43.2,30.2
++5 at greedy k-median sites,89.4,14.4,21.2,92.3,40.73,17.0,66.65,39.2,41.1,26.7

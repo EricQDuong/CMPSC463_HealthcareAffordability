@@ -1,0 +1,3342 @@
+{
+  "name": "Region seed 463 (120 towns)",
+  "description": "Synthetic region (seed 463): 120 communities, 14 clinics, 599,953 residents.",
+  "seed": 463,
+  "communities": [
+    {
+      "id": "C001",
+      "name": "Alderstead",
+      "x": 58.41,
+      "y": 52.35,
+      "population": 14633,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5906,
+        "medicaid": 0.2196,
+        "medicare": 0.1362,
+        "uninsured": 0.0536
+      }
+    },
+    {
+      "id": "C002",
+      "name": "Maplecreek",
+      "x": 48.91,
+      "y": 39.28,
+      "population": 22140,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5431,
+        "medicaid": 0.2333,
+        "medicare": 0.1663,
+        "uninsured": 0.0573
+      }
+    },
+    {
+      "id": "C003",
+      "name": "Spruceburg",
+      "x": 48.82,
+      "y": 44.98,
+      "population": 8286,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5156,
+        "medicaid": 0.2295,
+        "medicare": 0.166,
+        "uninsured": 0.0889
+      }
+    },
+    {
+      "id": "C004",
+      "name": "Hazelbury",
+      "x": 64.93,
+      "y": 50.65,
+      "population": 6752,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5529,
+        "medicaid": 0.2041,
+        "medicare": 0.1715,
+        "uninsured": 0.0715
+      }
+    },
+    {
+      "id": "C005",
+      "name": "Hickoryridge",
+      "x": 49.28,
+      "y": 37.34,
+      "population": 8720,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5559,
+        "medicaid": 0.2132,
+        "medicare": 0.16,
+        "uninsured": 0.0708
+      }
+    },
+    {
+      "id": "C006",
+      "name": "Laurel Springs",
+      "x": 53.26,
+      "y": 45.66,
+      "population": 9426,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5828,
+        "medicaid": 0.2035,
+        "medicare": 0.1369,
+        "uninsured": 0.0767
+      }
+    },
+    {
+      "id": "C007",
+      "name": "Maplebrook",
+      "x": 59.49,
+      "y": 34.75,
+      "population": 4768,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5707,
+        "medicaid": 0.2176,
+        "medicare": 0.1373,
+        "uninsured": 0.0745
+      }
+    },
+    {
+      "id": "C008",
+      "name": "Aspenview",
+      "x": 56.54,
+      "y": 44.99,
+      "population": 19176,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5428,
+        "medicaid": 0.235,
+        "medicare": 0.1639,
+        "uninsured": 0.0584
+      }
+    },
+    {
+      "id": "C009",
+      "name": "Birch Hill",
+      "x": 57.95,
+      "y": 50.01,
+      "population": 13075,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5478,
+        "medicaid": 0.2101,
+        "medicare": 0.1559,
+        "uninsured": 0.0862
+      }
+    },
+    {
+      "id": "C010",
+      "name": "Mapleford",
+      "x": 43.12,
+      "y": 49.57,
+      "population": 3047,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5545,
+        "medicaid": 0.2029,
+        "medicare": 0.1574,
+        "uninsured": 0.0852
+      }
+    },
+    {
+      "id": "C011",
+      "name": "Pinewood",
+      "x": 61.54,
+      "y": 57.17,
+      "population": 8342,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5631,
+        "medicaid": 0.1937,
+        "medicare": 0.1491,
+        "uninsured": 0.094
+      }
+    },
+    {
+      "id": "C012",
+      "name": "Briarbury",
+      "x": 60.63,
+      "y": 44.82,
+      "population": 6506,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.55,
+        "medicaid": 0.2033,
+        "medicare": 0.1775,
+        "uninsured": 0.0693
+      }
+    },
+    {
+      "id": "C013",
+      "name": "Maple Springs",
+      "x": 66.03,
+      "y": 55.85,
+      "population": 13671,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5509,
+        "medicaid": 0.2406,
+        "medicare": 0.1546,
+        "uninsured": 0.0539
+      }
+    },
+    {
+      "id": "C014",
+      "name": "Juniperview",
+      "x": 60.56,
+      "y": 51.48,
+      "population": 1957,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.531,
+        "medicaid": 0.2316,
+        "medicare": 0.1723,
+        "uninsured": 0.0651
+      }
+    },
+    {
+      "id": "C015",
+      "name": "Cedarwood",
+      "x": 54.11,
+      "y": 54.77,
+      "population": 15413,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5471,
+        "medicaid": 0.2406,
+        "medicare": 0.1316,
+        "uninsured": 0.0807
+      }
+    },
+    {
+      "id": "C016",
+      "name": "Hickorycrest",
+      "x": 59.55,
+      "y": 48.82,
+      "population": 6511,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5637,
+        "medicaid": 0.2178,
+        "medicare": 0.1219,
+        "uninsured": 0.0966
+      }
+    },
+    {
+      "id": "C017",
+      "name": "Hickorywood",
+      "x": 61.27,
+      "y": 47.84,
+      "population": 8672,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5584,
+        "medicaid": 0.2385,
+        "medicare": 0.1435,
+        "uninsured": 0.0595
+      }
+    },
+    {
+      "id": "C018",
+      "name": "Alderfield",
+      "x": 56.3,
+      "y": 46.81,
+      "population": 7895,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5621,
+        "medicaid": 0.2177,
+        "medicare": 0.1361,
+        "uninsured": 0.084
+      }
+    },
+    {
+      "id": "C019",
+      "name": "Hickoryfield",
+      "x": 40.4,
+      "y": 56.06,
+      "population": 13344,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5716,
+        "medicaid": 0.1967,
+        "medicare": 0.129,
+        "uninsured": 0.1027
+      }
+    },
+    {
+      "id": "C020",
+      "name": "Hickoryton",
+      "x": 49.14,
+      "y": 27.65,
+      "population": 11017,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5913,
+        "medicaid": 0.2242,
+        "medicare": 0.1256,
+        "uninsured": 0.0589
+      }
+    },
+    {
+      "id": "C021",
+      "name": "Hazeldale",
+      "x": 69.24,
+      "y": 45.92,
+      "population": 6222,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5378,
+        "medicaid": 0.223,
+        "medicare": 0.1351,
+        "uninsured": 0.104
+      }
+    },
+    {
+      "id": "C022",
+      "name": "Ashview",
+      "x": 53.19,
+      "y": 42.16,
+      "population": 6176,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5266,
+        "medicaid": 0.2272,
+        "medicare": 0.1435,
+        "uninsured": 0.1027
+      }
+    },
+    {
+      "id": "C023",
+      "name": "Cypresshaven",
+      "x": 45.84,
+      "y": 35.08,
+      "population": 9168,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5614,
+        "medicaid": 0.1945,
+        "medicare": 0.173,
+        "uninsured": 0.0711
+      }
+    },
+    {
+      "id": "C024",
+      "name": "Chestnut Springs",
+      "x": 51.35,
+      "y": 39.95,
+      "population": 7072,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5305,
+        "medicaid": 0.2044,
+        "medicare": 0.1702,
+        "uninsured": 0.0948
+      }
+    },
+    {
+      "id": "C025",
+      "name": "Oakdale",
+      "x": 56.03,
+      "y": 48.57,
+      "population": 22509,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.597,
+        "medicaid": 0.209,
+        "medicare": 0.1314,
+        "uninsured": 0.0626
+      }
+    },
+    {
+      "id": "C026",
+      "name": "Aldercrest",
+      "x": 49.99,
+      "y": 48.22,
+      "population": 3227,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5535,
+        "medicaid": 0.2255,
+        "medicare": 0.1321,
+        "uninsured": 0.0889
+      }
+    },
+    {
+      "id": "C027",
+      "name": "Lindenmont",
+      "x": 54.59,
+      "y": 47.09,
+      "population": 14960,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5655,
+        "medicaid": 0.2389,
+        "medicare": 0.1397,
+        "uninsured": 0.0559
+      }
+    },
+    {
+      "id": "C028",
+      "name": "Oakton",
+      "x": 51.13,
+      "y": 45.6,
+      "population": 9083,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5392,
+        "medicaid": 0.2274,
+        "medicare": 0.1358,
+        "uninsured": 0.0976
+      }
+    },
+    {
+      "id": "C029",
+      "name": "Sprucecreek",
+      "x": 57.98,
+      "y": 46.09,
+      "population": 7615,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5516,
+        "medicaid": 0.1954,
+        "medicare": 0.1525,
+        "uninsured": 0.1005
+      }
+    },
+    {
+      "id": "C030",
+      "name": "Pinecreek",
+      "x": 64.02,
+      "y": 44.47,
+      "population": 10468,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5217,
+        "medicaid": 0.2369,
+        "medicare": 0.1417,
+        "uninsured": 0.0997
+      }
+    },
+    {
+      "id": "C031",
+      "name": "Briarmont",
+      "x": 58.44,
+      "y": 57.33,
+      "population": 11280,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5518,
+        "medicaid": 0.2368,
+        "medicare": 0.1295,
+        "uninsured": 0.0819
+      }
+    },
+    {
+      "id": "C032",
+      "name": "Hickoryford",
+      "x": 51.55,
+      "y": 50.37,
+      "population": 14404,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5388,
+        "medicaid": 0.2157,
+        "medicare": 0.1774,
+        "uninsured": 0.0681
+      }
+    },
+    {
+      "id": "C033",
+      "name": "Alderford",
+      "x": 46.02,
+      "y": 41.61,
+      "population": 18665,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5471,
+        "medicaid": 0.2033,
+        "medicare": 0.1713,
+        "uninsured": 0.0783
+      }
+    },
+    {
+      "id": "C034",
+      "name": "Rowanport",
+      "x": 66.91,
+      "y": 38.65,
+      "population": 11871,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5659,
+        "medicaid": 0.2248,
+        "medicare": 0.1265,
+        "uninsured": 0.0828
+      }
+    },
+    {
+      "id": "C035",
+      "name": "Hickoryport",
+      "x": 48.12,
+      "y": 42.4,
+      "population": 3518,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5382,
+        "medicaid": 0.2004,
+        "medicare": 0.1786,
+        "uninsured": 0.0828
+      }
+    },
+    {
+      "id": "C036",
+      "name": "Briarport",
+      "x": 39.11,
+      "y": 34.13,
+      "population": 14978,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5354,
+        "medicaid": 0.2055,
+        "medicare": 0.1624,
+        "uninsured": 0.0967
+      }
+    },
+    {
+      "id": "C037",
+      "name": "Hazel Springs",
+      "x": 21.27,
+      "y": 75.67,
+      "population": 18574,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5888,
+        "medicaid": 0.2013,
+        "medicare": 0.1414,
+        "uninsured": 0.0686
+      }
+    },
+    {
+      "id": "C038",
+      "name": "Juniper Glen",
+      "x": 18.85,
+      "y": 71.54,
+      "population": 7193,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5242,
+        "medicaid": 0.2126,
+        "medicare": 0.1569,
+        "uninsured": 0.1063
+      }
+    },
+    {
+      "id": "C039",
+      "name": "Willowton",
+      "x": 16.75,
+      "y": 74.82,
+      "population": 12630,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5563,
+        "medicaid": 0.228,
+        "medicare": 0.1507,
+        "uninsured": 0.065
+      }
+    },
+    {
+      "id": "C040",
+      "name": "Juniperwood",
+      "x": 18.65,
+      "y": 80.89,
+      "population": 12147,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5654,
+        "medicaid": 0.2328,
+        "medicare": 0.1292,
+        "uninsured": 0.0726
+      }
+    },
+    {
+      "id": "C041",
+      "name": "Lindendale",
+      "x": 24.54,
+      "y": 73.3,
+      "population": 8023,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5371,
+        "medicaid": 0.2189,
+        "medicare": 0.162,
+        "uninsured": 0.082
+      }
+    },
+    {
+      "id": "C042",
+      "name": "Walnutford",
+      "x": 19.26,
+      "y": 77.87,
+      "population": 7774,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5186,
+        "medicaid": 0.237,
+        "medicare": 0.139,
+        "uninsured": 0.1054
+      }
+    },
+    {
+      "id": "C043",
+      "name": "Poplarcrest",
+      "x": 21.1,
+      "y": 84.06,
+      "population": 7758,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5342,
+        "medicaid": 0.2446,
+        "medicare": 0.1647,
+        "uninsured": 0.0565
+      }
+    },
+    {
+      "id": "C044",
+      "name": "Maplehaven",
+      "x": 23.54,
+      "y": 78.9,
+      "population": 18887,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5521,
+        "medicaid": 0.2132,
+        "medicare": 0.163,
+        "uninsured": 0.0716
+      }
+    },
+    {
+      "id": "C045",
+      "name": "Hollyville",
+      "x": 21.53,
+      "y": 81.02,
+      "population": 9253,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.543,
+        "medicaid": 0.2234,
+        "medicare": 0.1582,
+        "uninsured": 0.0755
+      }
+    },
+    {
+      "id": "C046",
+      "name": "Hollyview",
+      "x": 17.06,
+      "y": 77.55,
+      "population": 16246,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5435,
+        "medicaid": 0.2347,
+        "medicare": 0.1274,
+        "uninsured": 0.0944
+      }
+    },
+    {
+      "id": "C047",
+      "name": "Hollyburg",
+      "x": 20.46,
+      "y": 82.5,
+      "population": 5530,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5851,
+        "medicaid": 0.2125,
+        "medicare": 0.1356,
+        "uninsured": 0.0668
+      }
+    },
+    {
+      "id": "C048",
+      "name": "Pineridge",
+      "x": 14.51,
+      "y": 71.19,
+      "population": 7338,
+      "area": "urban",
+      "insurance_mix": {
+        "private": 0.5345,
+        "medicaid": 0.2281,
+        "medicare": 0.1531,
+        "uninsured": 0.0842
+      }
+    },
+    {
+      "id": "C049",
+      "name": "Spruce Glen",
+      "x": 23.94,
+      "y": 50.54,
+      "population": 2900,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4673,
+        "medicaid": 0.1998,
+        "medicare": 0.2182,
+        "uninsured": 0.1147
+      }
+    },
+    {
+      "id": "C050",
+      "name": "Hickory Hill",
+      "x": 21.83,
+      "y": 42.39,
+      "population": 1811,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4281,
+        "medicaid": 0.2282,
+        "medicare": 0.2336,
+        "uninsured": 0.1101
+      }
+    },
+    {
+      "id": "C051",
+      "name": "Chestnut Hill",
+      "x": 96.54,
+      "y": 57.61,
+      "population": 783,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4147,
+        "medicaid": 0.2132,
+        "medicare": 0.2334,
+        "uninsured": 0.1387
+      }
+    },
+    {
+      "id": "C052",
+      "name": "Juniperford",
+      "x": 93.28,
+      "y": 15.84,
+      "population": 566,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4695,
+        "medicaid": 0.2001,
+        "medicare": 0.2357,
+        "uninsured": 0.0947
+      }
+    },
+    {
+      "id": "C053",
+      "name": "Lindenview",
+      "x": 46.26,
+      "y": 92.74,
+      "population": 987,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.433,
+        "medicaid": 0.2212,
+        "medicare": 0.2119,
+        "uninsured": 0.134
+      }
+    },
+    {
+      "id": "C054",
+      "name": "Hickoryburg",
+      "x": 80.63,
+      "y": 73.22,
+      "population": 2883,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4342,
+        "medicaid": 0.2119,
+        "medicare": 0.2224,
+        "uninsured": 0.1315
+      }
+    },
+    {
+      "id": "C055",
+      "name": "Poplarview",
+      "x": 73.29,
+      "y": 66.45,
+      "population": 601,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4692,
+        "medicaid": 0.1877,
+        "medicare": 0.2027,
+        "uninsured": 0.1403
+      }
+    },
+    {
+      "id": "C056",
+      "name": "Willowwood",
+      "x": 94.26,
+      "y": 72.96,
+      "population": 1003,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4702,
+        "medicaid": 0.1783,
+        "medicare": 0.2219,
+        "uninsured": 0.1296
+      }
+    },
+    {
+      "id": "C057",
+      "name": "Mapleton",
+      "x": 48.97,
+      "y": 83.52,
+      "population": 2500,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4892,
+        "medicaid": 0.176,
+        "medicare": 0.1969,
+        "uninsured": 0.1378
+      }
+    },
+    {
+      "id": "C058",
+      "name": "Elmwood",
+      "x": 30.65,
+      "y": 32.63,
+      "population": 1307,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4317,
+        "medicaid": 0.2198,
+        "medicare": 0.2112,
+        "uninsured": 0.1373
+      }
+    },
+    {
+      "id": "C059",
+      "name": "Birch Springs",
+      "x": 85.87,
+      "y": 24.14,
+      "population": 2308,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4337,
+        "medicaid": 0.206,
+        "medicare": 0.2176,
+        "uninsured": 0.1427
+      }
+    },
+    {
+      "id": "C060",
+      "name": "Cedarville",
+      "x": 41.33,
+      "y": 26.04,
+      "population": 366,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4356,
+        "medicaid": 0.206,
+        "medicare": 0.225,
+        "uninsured": 0.1333
+      }
+    },
+    {
+      "id": "C061",
+      "name": "Laurelwood",
+      "x": 4.1,
+      "y": 58.75,
+      "population": 1878,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4799,
+        "medicaid": 0.1934,
+        "medicare": 0.2213,
+        "uninsured": 0.1054
+      }
+    },
+    {
+      "id": "C062",
+      "name": "Cypressford",
+      "x": 25.79,
+      "y": 20.1,
+      "population": 904,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4732,
+        "medicaid": 0.1906,
+        "medicare": 0.1994,
+        "uninsured": 0.1369
+      }
+    },
+    {
+      "id": "C063",
+      "name": "Walnutmont",
+      "x": 88.32,
+      "y": 37.2,
+      "population": 657,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4343,
+        "medicaid": 0.2033,
+        "medicare": 0.2407,
+        "uninsured": 0.1217
+      }
+    },
+    {
+      "id": "C064",
+      "name": "Sycamoreford",
+      "x": 68.29,
+      "y": 16.3,
+      "population": 1136,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4622,
+        "medicaid": 0.1806,
+        "medicare": 0.2351,
+        "uninsured": 0.1221
+      }
+    },
+    {
+      "id": "C065",
+      "name": "Lindenhaven",
+      "x": 88.34,
+      "y": 93.21,
+      "population": 2681,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4712,
+        "medicaid": 0.1891,
+        "medicare": 0.2278,
+        "uninsured": 0.112
+      }
+    },
+    {
+      "id": "C066",
+      "name": "Oakport",
+      "x": 79.38,
+      "y": 29.06,
+      "population": 653,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4624,
+        "medicaid": 0.177,
+        "medicare": 0.2454,
+        "uninsured": 0.1151
+      }
+    },
+    {
+      "id": "C067",
+      "name": "Poplarbury",
+      "x": 94.81,
+      "y": 43.03,
+      "population": 558,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4569,
+        "medicaid": 0.1989,
+        "medicare": 0.2283,
+        "uninsured": 0.1159
+      }
+    },
+    {
+      "id": "C068",
+      "name": "Aspenbury",
+      "x": 84.66,
+      "y": 97.06,
+      "population": 726,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4712,
+        "medicaid": 0.2098,
+        "medicare": 0.1925,
+        "uninsured": 0.1264
+      }
+    },
+    {
+      "id": "C069",
+      "name": "Magnoliamont",
+      "x": 70.47,
+      "y": 59.57,
+      "population": 980,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4779,
+        "medicaid": 0.1846,
+        "medicare": 0.2188,
+        "uninsured": 0.1187
+      }
+    },
+    {
+      "id": "C070",
+      "name": "Hollyfield",
+      "x": 97.26,
+      "y": 31.25,
+      "population": 424,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4831,
+        "medicaid": 0.1855,
+        "medicare": 0.2338,
+        "uninsured": 0.0976
+      }
+    },
+    {
+      "id": "C071",
+      "name": "Holly Hill",
+      "x": 16.19,
+      "y": 39.99,
+      "population": 1242,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4867,
+        "medicaid": 0.2142,
+        "medicare": 0.1931,
+        "uninsured": 0.106
+      }
+    },
+    {
+      "id": "C072",
+      "name": "Hazelcrest",
+      "x": 5.14,
+      "y": 68.42,
+      "population": 1073,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4861,
+        "medicaid": 0.1734,
+        "medicare": 0.2315,
+        "uninsured": 0.109
+      }
+    },
+    {
+      "id": "C073",
+      "name": "Cypress Hill",
+      "x": 17.67,
+      "y": 55.13,
+      "population": 1538,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4553,
+        "medicaid": 0.2303,
+        "medicare": 0.2158,
+        "uninsured": 0.0986
+      }
+    },
+    {
+      "id": "C074",
+      "name": "Sprucecrest",
+      "x": 12.88,
+      "y": 13.68,
+      "population": 1183,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4596,
+        "medicaid": 0.185,
+        "medicare": 0.234,
+        "uninsured": 0.1215
+      }
+    },
+    {
+      "id": "C075",
+      "name": "Elmcrest",
+      "x": 29.82,
+      "y": 54.84,
+      "population": 894,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4382,
+        "medicaid": 0.2035,
+        "medicare": 0.2294,
+        "uninsured": 0.1289
+      }
+    },
+    {
+      "id": "C076",
+      "name": "Hazelford",
+      "x": 60.28,
+      "y": 9.03,
+      "population": 1591,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4679,
+        "medicaid": 0.2099,
+        "medicare": 0.2227,
+        "uninsured": 0.0995
+      }
+    },
+    {
+      "id": "C077",
+      "name": "Magnoliahaven",
+      "x": 41.31,
+      "y": 71.16,
+      "population": 554,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4673,
+        "medicaid": 0.1888,
+        "medicare": 0.2125,
+        "uninsured": 0.1315
+      }
+    },
+    {
+      "id": "C078",
+      "name": "Willowhaven",
+      "x": 16.4,
+      "y": 86.9,
+      "population": 499,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4543,
+        "medicaid": 0.2058,
+        "medicare": 0.1998,
+        "uninsured": 0.1401
+      }
+    },
+    {
+      "id": "C079",
+      "name": "Sycamore Glen",
+      "x": 82.65,
+      "y": 42.39,
+      "population": 1444,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4751,
+        "medicaid": 0.1784,
+        "medicare": 0.2376,
+        "uninsured": 0.109
+      }
+    },
+    {
+      "id": "C080",
+      "name": "Oak Hill",
+      "x": 64.17,
+      "y": 27.5,
+      "population": 1030,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4886,
+        "medicaid": 0.2132,
+        "medicare": 0.1993,
+        "uninsured": 0.0989
+      }
+    },
+    {
+      "id": "C081",
+      "name": "Willowbury",
+      "x": 58.61,
+      "y": 80.26,
+      "population": 1113,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4528,
+        "medicaid": 0.1822,
+        "medicare": 0.2418,
+        "uninsured": 0.1232
+      }
+    },
+    {
+      "id": "C082",
+      "name": "Poplarton",
+      "x": 4.98,
+      "y": 53.42,
+      "population": 1939,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.452,
+        "medicaid": 0.1948,
+        "medicare": 0.2244,
+        "uninsured": 0.1288
+      }
+    },
+    {
+      "id": "C083",
+      "name": "Poplarford",
+      "x": 44.19,
+      "y": 78.82,
+      "population": 1121,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4612,
+        "medicaid": 0.1699,
+        "medicare": 0.2328,
+        "uninsured": 0.1361
+      }
+    },
+    {
+      "id": "C084",
+      "name": "Laureldale",
+      "x": 50.87,
+      "y": 22.13,
+      "population": 3389,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4534,
+        "medicaid": 0.1942,
+        "medicare": 0.2313,
+        "uninsured": 0.1211
+      }
+    },
+    {
+      "id": "C085",
+      "name": "Briarville",
+      "x": 38.76,
+      "y": 13.35,
+      "population": 2179,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4849,
+        "medicaid": 0.2048,
+        "medicare": 0.2144,
+        "uninsured": 0.0959
+      }
+    },
+    {
+      "id": "C086",
+      "name": "Alderdale",
+      "x": 7.37,
+      "y": 26.7,
+      "population": 653,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4786,
+        "medicaid": 0.1935,
+        "medicare": 0.2039,
+        "uninsured": 0.124
+      }
+    },
+    {
+      "id": "C087",
+      "name": "Mapleville",
+      "x": 20.63,
+      "y": 60.84,
+      "population": 2729,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.457,
+        "medicaid": 0.2097,
+        "medicare": 0.2228,
+        "uninsured": 0.1105
+      }
+    },
+    {
+      "id": "C088",
+      "name": "Oakcreek",
+      "x": 97.43,
+      "y": 82.84,
+      "population": 1048,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4812,
+        "medicaid": 0.1913,
+        "medicare": 0.194,
+        "uninsured": 0.1335
+      }
+    },
+    {
+      "id": "C089",
+      "name": "Rowandale",
+      "x": 36.15,
+      "y": 67.68,
+      "population": 779,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4541,
+        "medicaid": 0.2072,
+        "medicare": 0.2151,
+        "uninsured": 0.1236
+      }
+    },
+    {
+      "id": "C090",
+      "name": "Birchmont",
+      "x": 82.78,
+      "y": 33.77,
+      "population": 1152,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4481,
+        "medicaid": 0.2183,
+        "medicare": 0.1981,
+        "uninsured": 0.1356
+      }
+    },
+    {
+      "id": "C091",
+      "name": "Ash Springs",
+      "x": 3.39,
+      "y": 81.26,
+      "population": 900,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4535,
+        "medicaid": 0.2105,
+        "medicare": 0.2231,
+        "uninsured": 0.1129
+      }
+    },
+    {
+      "id": "C092",
+      "name": "Oak Springs",
+      "x": 52.17,
+      "y": 73.64,
+      "population": 354,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4925,
+        "medicaid": 0.1902,
+        "medicare": 0.2053,
+        "uninsured": 0.112
+      }
+    },
+    {
+      "id": "C093",
+      "name": "Magnoliafield",
+      "x": 78.3,
+      "y": 8.78,
+      "population": 1576,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.473,
+        "medicaid": 0.1819,
+        "medicare": 0.2276,
+        "uninsured": 0.1175
+      }
+    },
+    {
+      "id": "C094",
+      "name": "Chestnutfield",
+      "x": 9.26,
+      "y": 97.22,
+      "population": 1321,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4499,
+        "medicaid": 0.1969,
+        "medicare": 0.2348,
+        "uninsured": 0.1183
+      }
+    },
+    {
+      "id": "C095",
+      "name": "Walnutview",
+      "x": 77.81,
+      "y": 14.11,
+      "population": 1528,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4484,
+        "medicaid": 0.2193,
+        "medicare": 0.1989,
+        "uninsured": 0.1334
+      }
+    },
+    {
+      "id": "C096",
+      "name": "Birchview",
+      "x": 12.4,
+      "y": 3.68,
+      "population": 652,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.441,
+        "medicaid": 0.1733,
+        "medicare": 0.2441,
+        "uninsured": 0.1416
+      }
+    },
+    {
+      "id": "C097",
+      "name": "Poplarridge",
+      "x": 11.91,
+      "y": 19.55,
+      "population": 746,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4732,
+        "medicaid": 0.1864,
+        "medicare": 0.2096,
+        "uninsured": 0.1308
+      }
+    },
+    {
+      "id": "C098",
+      "name": "Willow Hill",
+      "x": 3.05,
+      "y": 23.09,
+      "population": 923,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4596,
+        "medicaid": 0.2056,
+        "medicare": 0.2152,
+        "uninsured": 0.1196
+      }
+    },
+    {
+      "id": "C099",
+      "name": "Laurel Glen",
+      "x": 92.9,
+      "y": 5.25,
+      "population": 545,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4199,
+        "medicaid": 0.2131,
+        "medicare": 0.2348,
+        "uninsured": 0.1322
+      }
+    },
+    {
+      "id": "C100",
+      "name": "Pinestead",
+      "x": 64.55,
+      "y": 21.17,
+      "population": 840,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4509,
+        "medicaid": 0.2063,
+        "medicare": 0.2434,
+        "uninsured": 0.0994
+      }
+    },
+    {
+      "id": "C101",
+      "name": "Sycamoreville",
+      "x": 82.82,
+      "y": 60.39,
+      "population": 1469,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4779,
+        "medicaid": 0.2215,
+        "medicare": 0.1967,
+        "uninsured": 0.1039
+      }
+    },
+    {
+      "id": "C102",
+      "name": "Hazelton",
+      "x": 43.32,
+      "y": 63.52,
+      "population": 1166,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4409,
+        "medicaid": 0.2006,
+        "medicare": 0.2312,
+        "uninsured": 0.1273
+      }
+    },
+    {
+      "id": "C103",
+      "name": "Birchstead",
+      "x": 52.96,
+      "y": 6.87,
+      "population": 3035,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4425,
+        "medicaid": 0.1985,
+        "medicare": 0.2303,
+        "uninsured": 0.1287
+      }
+    },
+    {
+      "id": "C104",
+      "name": "Rowanbury",
+      "x": 50.26,
+      "y": 60.1,
+      "population": 375,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4614,
+        "medicaid": 0.2005,
+        "medicare": 0.2376,
+        "uninsured": 0.1005
+      }
+    },
+    {
+      "id": "C105",
+      "name": "Oakstead",
+      "x": 38.61,
+      "y": 44.27,
+      "population": 3279,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4579,
+        "medicaid": 0.2172,
+        "medicare": 0.2152,
+        "uninsured": 0.1098
+      }
+    },
+    {
+      "id": "C106",
+      "name": "Cypressbrook",
+      "x": 6.01,
+      "y": 40.36,
+      "population": 246,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4603,
+        "medicaid": 0.2022,
+        "medicare": 0.2258,
+        "uninsured": 0.1117
+      }
+    },
+    {
+      "id": "C107",
+      "name": "Mapleridge",
+      "x": 34.85,
+      "y": 87.4,
+      "population": 3197,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4713,
+        "medicaid": 0.1853,
+        "medicare": 0.2073,
+        "uninsured": 0.136
+      }
+    },
+    {
+      "id": "C108",
+      "name": "Laurelfield",
+      "x": 14.33,
+      "y": 27.19,
+      "population": 1697,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4614,
+        "medicaid": 0.1832,
+        "medicare": 0.2216,
+        "uninsured": 0.1338
+      }
+    },
+    {
+      "id": "C109",
+      "name": "Poplarbrook",
+      "x": 68.85,
+      "y": 85.02,
+      "population": 697,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4645,
+        "medicaid": 0.1771,
+        "medicare": 0.2178,
+        "uninsured": 0.1406
+      }
+    },
+    {
+      "id": "C110",
+      "name": "Walnutdale",
+      "x": 63.84,
+      "y": 77.78,
+      "population": 365,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4326,
+        "medicaid": 0.2055,
+        "medicare": 0.2406,
+        "uninsured": 0.1213
+      }
+    },
+    {
+      "id": "C111",
+      "name": "Birchburg",
+      "x": 69.23,
+      "y": 97.36,
+      "population": 1442,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4799,
+        "medicaid": 0.1844,
+        "medicare": 0.2281,
+        "uninsured": 0.1077
+      }
+    },
+    {
+      "id": "C112",
+      "name": "Lindenburg",
+      "x": 77.69,
+      "y": 63.39,
+      "population": 822,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.435,
+        "medicaid": 0.2072,
+        "medicare": 0.2222,
+        "uninsured": 0.1356
+      }
+    },
+    {
+      "id": "C113",
+      "name": "Oak Glen",
+      "x": 29.73,
+      "y": 63.7,
+      "population": 575,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4738,
+        "medicaid": 0.1949,
+        "medicare": 0.2225,
+        "uninsured": 0.1088
+      }
+    },
+    {
+      "id": "C114",
+      "name": "Hazelport",
+      "x": 66.92,
+      "y": 5.27,
+      "population": 2156,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4646,
+        "medicaid": 0.1896,
+        "medicare": 0.2281,
+        "uninsured": 0.1177
+      }
+    },
+    {
+      "id": "C115",
+      "name": "Pine Glen",
+      "x": 33.29,
+      "y": 26.06,
+      "population": 801,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4819,
+        "medicaid": 0.1894,
+        "medicare": 0.2103,
+        "uninsured": 0.1184
+      }
+    },
+    {
+      "id": "C116",
+      "name": "Laurelstead",
+      "x": 74.52,
+      "y": 33.45,
+      "population": 586,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4658,
+        "medicaid": 0.2089,
+        "medicare": 0.2274,
+        "uninsured": 0.0979
+      }
+    },
+    {
+      "id": "C117",
+      "name": "Cedarmont",
+      "x": 77.33,
+      "y": 81.2,
+      "population": 1158,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.469,
+        "medicaid": 0.2046,
+        "medicare": 0.2043,
+        "uninsured": 0.1221
+      }
+    },
+    {
+      "id": "C118",
+      "name": "Pinehaven",
+      "x": 4.36,
+      "y": 47.64,
+      "population": 1840,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4394,
+        "medicaid": 0.2083,
+        "medicare": 0.2436,
+        "uninsured": 0.1087
+      }
+    },
+    {
+      "id": "C119",
+      "name": "Chestnutport",
+      "x": 77.48,
+      "y": 91.81,
+      "population": 1055,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4763,
+        "medicaid": 0.1934,
+        "medicare": 0.2305,
+        "uninsured": 0.0998
+      }
+    },
+    {
+      "id": "C120",
+      "name": "Ashfield",
+      "x": 83.38,
+      "y": 5.27,
+      "population": 2925,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.4819,
+        "medicaid": 0.1982,
+        "medicare": 0.2206,
+        "uninsured": 0.0993
+      }
+    }
+  ],
+  "clinics": [
+    {
+      "id": "K01",
+      "name": "Hickorywood General Hospital (Outpatient)",
+      "type": "hospital_outpatient",
+      "x": 60.54,
+      "y": 47.88,
+      "host": "C017",
+      "copays": {
+        "private": 40.0,
+        "medicare": 37.0,
+        "medicaid": 0.0
+      },
+      "self_pay_price": 260.0
+    },
+    {
+      "id": "K02",
+      "name": "Hickorycrest General Hospital (Outpatient)",
+      "type": "hospital_outpatient",
+      "x": 59.46,
+      "y": 48.52,
+      "host": "C016",
+      "copays": {
+        "private": 51.0,
+        "medicare": 31.0,
+        "medicaid": 3.0
+      },
+      "self_pay_price": 275.0
+    },
+    {
+      "id": "K03",
+      "name": "Laureldale General Hospital (Outpatient)",
+      "type": "hospital_outpatient",
+      "x": 51.44,
+      "y": 21.89,
+      "host": "C084",
+      "copays": {
+        "private": 54.0,
+        "medicare": 38.0,
+        "medicaid": 2.0
+      },
+      "self_pay_price": 255.0
+    },
+    {
+      "id": "K04",
+      "name": "Poplarridge Urgent Care",
+      "type": "urgent_care",
+      "x": 12.01,
+      "y": 18.94,
+      "host": "C097",
+      "copays": {
+        "private": 64.0,
+        "medicare": 33.0
+      },
+      "self_pay_price": 175.0
+    },
+    {
+      "id": "K05",
+      "name": "Maple Springs Urgent Care",
+      "type": "urgent_care",
+      "x": 66.51,
+      "y": 56.17,
+      "host": "C013",
+      "copays": {
+        "private": 62.0,
+        "medicare": 34.0
+      },
+      "self_pay_price": 150.0
+    },
+    {
+      "id": "K06",
+      "name": "Poplarford Urgent Care",
+      "type": "urgent_care",
+      "x": 44.38,
+      "y": 78.59,
+      "host": "C083",
+      "copays": {
+        "private": 60.0,
+        "medicare": 38.0
+      },
+      "self_pay_price": 170.0
+    },
+    {
+      "id": "K07",
+      "name": "Aspenview Urgent Care",
+      "type": "urgent_care",
+      "x": 56.64,
+      "y": 45.22,
+      "host": "C008",
+      "copays": {
+        "private": 72.0,
+        "medicare": 28.0
+      },
+      "self_pay_price": 150.0
+    },
+    {
+      "id": "K08",
+      "name": "Laurel Glen Community Health Center",
+      "type": "community_health_center",
+      "x": 92.26,
+      "y": 4.97,
+      "host": "C099",
+      "copays": {
+        "private": 37.0,
+        "medicare": 20.0,
+        "medicaid": 3.0,
+        "uninsured": 28.0
+      },
+      "self_pay_price": null
+    },
+    {
+      "id": "K09",
+      "name": "Oakton Community Health Center",
+      "type": "community_health_center",
+      "x": 50.82,
+      "y": 45.21,
+      "host": "C028",
+      "copays": {
+        "private": 29.0,
+        "medicare": 20.0,
+        "medicaid": 2.0,
+        "uninsured": 40.0
+      },
+      "self_pay_price": null
+    },
+    {
+      "id": "K10",
+      "name": "Oakdale Community Health Center",
+      "type": "community_health_center",
+      "x": 56.16,
+      "y": 47.78,
+      "host": "C025",
+      "copays": {
+        "private": 38.0,
+        "medicare": 23.0,
+        "medicaid": 1.0,
+        "uninsured": 36.0
+      },
+      "self_pay_price": null
+    },
+    {
+      "id": "K11",
+      "name": "Alderfield Community Health Center",
+      "type": "community_health_center",
+      "x": 56.47,
+      "y": 46.42,
+      "host": "C018",
+      "copays": {
+        "private": 35.0,
+        "medicare": 24.0,
+        "medicaid": 2.0,
+        "uninsured": 30.0
+      },
+      "self_pay_price": null
+    },
+    {
+      "id": "K12",
+      "name": "Laureldale Community Health Center",
+      "type": "community_health_center",
+      "x": 51.57,
+      "y": 22.54,
+      "host": "C084",
+      "copays": {
+        "private": 38.0,
+        "medicare": 24.0,
+        "medicaid": 2.0,
+        "uninsured": 22.0
+      },
+      "self_pay_price": null
+    },
+    {
+      "id": "K13",
+      "name": "Hazelbury Free Clinic",
+      "type": "free_clinic",
+      "x": 64.14,
+      "y": 50.46,
+      "host": "C004",
+      "copays": {
+        "uninsured": 0.0
+      },
+      "self_pay_price": null
+    },
+    {
+      "id": "K14",
+      "name": "Oakstead Free Clinic",
+      "type": "free_clinic",
+      "x": 38.82,
+      "y": 43.9,
+      "host": "C105",
+      "copays": {
+        "uninsured": 0.0
+      },
+      "self_pay_price": null
+    }
+  ],
+  "roads": [
+    {
+      "u": "C001",
+      "v": "C009",
+      "minutes": 7.2,
+      "miles": 2.98
+    },
+    {
+      "u": "C001",
+      "v": "C011",
+      "minutes": 17.2,
+      "miles": 7.18
+    },
+    {
+      "u": "C001",
+      "v": "C014",
+      "minutes": 7.0,
+      "miles": 2.9
+    },
+    {
+      "u": "C001",
+      "v": "C015",
+      "minutes": 14.8,
+      "miles": 6.17
+    },
+    {
+      "u": "C001",
+      "v": "C016",
+      "minutes": 11.1,
+      "miles": 4.64
+    },
+    {
+      "u": "C001",
+      "v": "C031",
+      "minutes": 14.9,
+      "miles": 6.23
+    },
+    {
+      "u": "C002",
+      "v": "C005",
+      "minutes": 5.9,
+      "miles": 2.47
+    },
+    {
+      "u": "C002",
+      "v": "C023",
+      "minutes": 15.6,
+      "miles": 6.5
+    },
+    {
+      "u": "C002",
+      "v": "C024",
+      "minutes": 7.6,
+      "miles": 3.16
+    },
+    {
+      "u": "C002",
+      "v": "C033",
+      "minutes": 11.1,
+      "miles": 4.64
+    },
+    {
+      "u": "C002",
+      "v": "C035",
+      "minutes": 9.7,
+      "miles": 4.02
+    },
+    {
+      "u": "C003",
+      "v": "C026",
+      "minutes": 10.3,
+      "miles": 4.31
+    },
+    {
+      "u": "C003",
+      "v": "C028",
+      "minutes": 7.2,
+      "miles": 2.99
+    },
+    {
+      "u": "C003",
+      "v": "C033",
+      "minutes": 13.1,
+      "miles": 5.48
+    },
+    {
+      "u": "C003",
+      "v": "C035",
+      "minutes": 8.0,
+      "miles": 3.34
+    },
+    {
+      "u": "C004",
+      "v": "C013",
+      "minutes": 15.9,
+      "miles": 6.64
+    },
+    {
+      "u": "C004",
+      "v": "C014",
+      "minutes": 13.3,
+      "miles": 5.56
+    },
+    {
+      "u": "C004",
+      "v": "C017",
+      "minutes": 13.8,
+      "miles": 5.77
+    },
+    {
+      "u": "C004",
+      "v": "C021",
+      "minutes": 19.2,
+      "miles": 8.0
+    },
+    {
+      "u": "C005",
+      "v": "C023",
+      "minutes": 12.3,
+      "miles": 5.14
+    },
+    {
+      "u": "C005",
+      "v": "C024",
+      "minutes": 10.0,
+      "miles": 4.16
+    },
+    {
+      "u": "C006",
+      "v": "C018",
+      "minutes": 9.8,
+      "miles": 4.06
+    },
+    {
+      "u": "C006",
+      "v": "C022",
+      "minutes": 10.5,
+      "miles": 4.38
+    },
+    {
+      "u": "C006",
+      "v": "C027",
+      "minutes": 5.9,
+      "miles": 2.44
+    },
+    {
+      "u": "C006",
+      "v": "C028",
+      "minutes": 6.4,
+      "miles": 2.66
+    },
+    {
+      "u": "C007",
+      "v": "C024",
+      "minutes": 29.0,
+      "miles": 12.07
+    },
+    {
+      "u": "C007",
+      "v": "C034",
+      "minutes": 25.1,
+      "miles": 10.48
+    },
+    {
+      "u": "C007",
+      "v": "C080",
+      "minutes": 18.5,
+      "miles": 10.79
+    },
+    {
+      "u": "C008",
+      "v": "C018",
+      "minutes": 5.5,
+      "miles": 2.29
+    },
+    {
+      "u": "C008",
+      "v": "C027",
+      "minutes": 8.6,
+      "miles": 3.58
+    },
+    {
+      "u": "C008",
+      "v": "C029",
+      "minutes": 5.4,
+      "miles": 2.27
+    },
+    {
+      "u": "C009",
+      "v": "C014",
+      "minutes": 9.0,
+      "miles": 3.74
+    },
+    {
+      "u": "C009",
+      "v": "C016",
+      "minutes": 6.0,
+      "miles": 2.49
+    },
+    {
+      "u": "C009",
+      "v": "C025",
+      "minutes": 7.2,
+      "miles": 3.0
+    },
+    {
+      "u": "C010",
+      "v": "C019",
+      "minutes": 21.1,
+      "miles": 8.8
+    },
+    {
+      "u": "C010",
+      "v": "C026",
+      "minutes": 21.0,
+      "miles": 8.75
+    },
+    {
+      "u": "C010",
+      "v": "C105",
+      "minutes": 14.9,
+      "miles": 8.7
+    },
+    {
+      "u": "C011",
+      "v": "C013",
+      "minutes": 14.0,
+      "miles": 5.85
+    },
+    {
+      "u": "C011",
+      "v": "C031",
+      "minutes": 9.3,
+      "miles": 3.88
+    },
+    {
+      "u": "C012",
+      "v": "C017",
+      "minutes": 9.3,
+      "miles": 3.86
+    },
+    {
+      "u": "C012",
+      "v": "C029",
+      "minutes": 8.8,
+      "miles": 3.67
+    },
+    {
+      "u": "C012",
+      "v": "C030",
+      "minutes": 10.2,
+      "miles": 4.26
+    },
+    {
+      "u": "C013",
+      "v": "C069",
+      "minutes": 12.4,
+      "miles": 7.24
+    },
+    {
+      "u": "C014",
+      "v": "C016",
+      "minutes": 8.5,
+      "miles": 3.56
+    },
+    {
+      "u": "C014",
+      "v": "C017",
+      "minutes": 11.1,
+      "miles": 4.64
+    },
+    {
+      "u": "C015",
+      "v": "C031",
+      "minutes": 15.1,
+      "miles": 6.29
+    },
+    {
+      "u": "C015",
+      "v": "C032",
+      "minutes": 15.3,
+      "miles": 6.36
+    },
+    {
+      "u": "C015",
+      "v": "C104",
+      "minutes": 14.1,
+      "miles": 8.22
+    },
+    {
+      "u": "C016",
+      "v": "C017",
+      "minutes": 5.9,
+      "miles": 2.47
+    },
+    {
+      "u": "C017",
+      "v": "C030",
+      "minutes": 13.0,
+      "miles": 5.44
+    },
+    {
+      "u": "C018",
+      "v": "C025",
+      "minutes": 5.3,
+      "miles": 2.23
+    },
+    {
+      "u": "C018",
+      "v": "C027",
+      "minutes": 5.2,
+      "miles": 2.17
+    },
+    {
+      "u": "C018",
+      "v": "C029",
+      "minutes": 5.5,
+      "miles": 2.28
+    },
+    {
+      "u": "C019",
+      "v": "C075",
+      "minutes": 22.8,
+      "miles": 13.31
+    },
+    {
+      "u": "C019",
+      "v": "C102",
+      "minutes": 17.2,
+      "miles": 10.01
+    },
+    {
+      "u": "C020",
+      "v": "C023",
+      "minutes": 24.4,
+      "miles": 10.16
+    },
+    {
+      "u": "C020",
+      "v": "C060",
+      "minutes": 17.1,
+      "miles": 9.97
+    },
+    {
+      "u": "C020",
+      "v": "C084",
+      "minutes": 12.4,
+      "miles": 7.23
+    },
+    {
+      "u": "C021",
+      "v": "C030",
+      "minutes": 16.3,
+      "miles": 6.77
+    },
+    {
+      "u": "C021",
+      "v": "C034",
+      "minutes": 22.9,
+      "miles": 9.54
+    },
+    {
+      "u": "C022",
+      "v": "C024",
+      "minutes": 8.6,
+      "miles": 3.59
+    },
+    {
+      "u": "C022",
+      "v": "C028",
+      "minutes": 12.0,
+      "miles": 5.01
+    },
+    {
+      "u": "C023",
+      "v": "C033",
+      "minutes": 19.6,
+      "miles": 8.17
+    },
+    {
+      "u": "C023",
+      "v": "C036",
+      "minutes": 20.4,
+      "miles": 8.5
+    },
+    {
+      "u": "C025",
+      "v": "C027",
+      "minutes": 6.2,
+      "miles": 2.58
+    },
+    {
+      "u": "C026",
+      "v": "C028",
+      "minutes": 8.6,
+      "miles": 3.57
+    },
+    {
+      "u": "C026",
+      "v": "C032",
+      "minutes": 8.0,
+      "miles": 3.32
+    },
+    {
+      "u": "C027",
+      "v": "C032",
+      "minutes": 13.4,
+      "miles": 5.59
+    },
+    {
+      "u": "C028",
+      "v": "C032",
+      "minutes": 14.4,
+      "miles": 5.99
+    },
+    {
+      "u": "C030",
+      "v": "C034",
+      "minutes": 19.5,
+      "miles": 8.12
+    },
+    {
+      "u": "C031",
+      "v": "C104",
+      "minutes": 18.5,
+      "miles": 10.8
+    },
+    {
+      "u": "C033",
+      "v": "C035",
+      "minutes": 6.7,
+      "miles": 2.8
+    },
+    {
+      "u": "C033",
+      "v": "C105",
+      "minutes": 16.9,
+      "miles": 9.84
+    },
+    {
+      "u": "C034",
+      "v": "C080",
+      "minutes": 24.6,
+      "miles": 14.35
+    },
+    {
+      "u": "C034",
+      "v": "C116",
+      "minutes": 19.8,
+      "miles": 11.52
+    },
+    {
+      "u": "C035",
+      "v": "C105",
+      "minutes": 20.8,
+      "miles": 12.12
+    },
+    {
+      "u": "C036",
+      "v": "C058",
+      "minutes": 18.4,
+      "miles": 10.74
+    },
+    {
+      "u": "C036",
+      "v": "C060",
+      "minutes": 18.0,
+      "miles": 10.49
+    },
+    {
+      "u": "C037",
+      "v": "C038",
+      "minutes": 14.4,
+      "miles": 5.98
+    },
+    {
+      "u": "C037",
+      "v": "C041",
+      "minutes": 12.1,
+      "miles": 5.05
+    },
+    {
+      "u": "C037",
+      "v": "C042",
+      "minutes": 8.9,
+      "miles": 3.72
+    },
+    {
+      "u": "C037",
+      "v": "C044",
+      "minutes": 11.8,
+      "miles": 4.93
+    },
+    {
+      "u": "C038",
+      "v": "C039",
+      "minutes": 11.7,
+      "miles": 4.87
+    },
+    {
+      "u": "C038",
+      "v": "C041",
+      "minutes": 17.9,
+      "miles": 7.44
+    },
+    {
+      "u": "C038",
+      "v": "C048",
+      "minutes": 13.1,
+      "miles": 5.44
+    },
+    {
+      "u": "C039",
+      "v": "C042",
+      "minutes": 11.9,
+      "miles": 4.94
+    },
+    {
+      "u": "C039",
+      "v": "C046",
+      "minutes": 8.2,
+      "miles": 3.43
+    },
+    {
+      "u": "C039",
+      "v": "C048",
+      "minutes": 12.8,
+      "miles": 5.33
+    },
+    {
+      "u": "C040",
+      "v": "C042",
+      "minutes": 9.2,
+      "miles": 3.85
+    },
+    {
+      "u": "C040",
+      "v": "C043",
+      "minutes": 12.0,
+      "miles": 5.01
+    },
+    {
+      "u": "C040",
+      "v": "C045",
+      "minutes": 8.6,
+      "miles": 3.6
+    },
+    {
+      "u": "C040",
+      "v": "C046",
+      "minutes": 11.1,
+      "miles": 4.62
+    },
+    {
+      "u": "C040",
+      "v": "C047",
+      "minutes": 7.3,
+      "miles": 3.03
+    },
+    {
+      "u": "C040",
+      "v": "C078",
+      "minutes": 13.8,
+      "miles": 8.02
+    },
+    {
+      "u": "C041",
+      "v": "C044",
+      "minutes": 17.1,
+      "miles": 7.11
+    },
+    {
+      "u": "C042",
+      "v": "C044",
+      "minutes": 13.2,
+      "miles": 5.5
+    },
+    {
+      "u": "C042",
+      "v": "C046",
+      "minutes": 6.7,
+      "miles": 2.78
+    },
+    {
+      "u": "C043",
+      "v": "C045",
+      "minutes": 9.2,
+      "miles": 3.84
+    },
+    {
+      "u": "C043",
+      "v": "C047",
+      "minutes": 5.1,
+      "miles": 2.11
+    },
+    {
+      "u": "C043",
+      "v": "C078",
+      "minutes": 11.8,
+      "miles": 6.86
+    },
+    {
+      "u": "C043",
+      "v": "C094",
+      "minutes": 37.9,
+      "miles": 22.13
+    },
+    {
+      "u": "C044",
+      "v": "C045",
+      "minutes": 8.8,
+      "miles": 3.65
+    },
+    {
+      "u": "C044",
+      "v": "C107",
+      "minutes": 30.3,
+      "miles": 17.69
+    },
+    {
+      "u": "C045",
+      "v": "C047",
+      "minutes": 5.5,
+      "miles": 2.28
+    },
+    {
+      "u": "C046",
+      "v": "C048",
+      "minutes": 20.6,
+      "miles": 8.57
+    },
+    {
+      "u": "C046",
+      "v": "C091",
+      "minutes": 30.4,
+      "miles": 17.71
+    },
+    {
+      "u": "C047",
+      "v": "C078",
+      "minutes": 12.8,
+      "miles": 7.48
+    },
+    {
+      "u": "C048",
+      "v": "C072",
+      "minutes": 20.9,
+      "miles": 12.21
+    },
+    {
+      "u": "C049",
+      "v": "C050",
+      "minutes": 14.0,
+      "miles": 10.52
+    },
+    {
+      "u": "C049",
+      "v": "C073",
+      "minutes": 13.0,
+      "miles": 9.71
+    },
+    {
+      "u": "C049",
+      "v": "C075",
+      "minutes": 12.1,
+      "miles": 9.11
+    },
+    {
+      "u": "C049",
+      "v": "C087",
+      "minutes": 18.0,
+      "miles": 13.52
+    },
+    {
+      "u": "C050",
+      "v": "C058",
+      "minutes": 21.9,
+      "miles": 16.44
+    },
+    {
+      "u": "C050",
+      "v": "C071",
+      "minutes": 10.2,
+      "miles": 7.66
+    },
+    {
+      "u": "C051",
+      "v": "C056",
+      "minutes": 25.9,
+      "miles": 19.4
+    },
+    {
+      "u": "C051",
+      "v": "C067",
+      "minutes": 24.5,
+      "miles": 18.35
+    },
+    {
+      "u": "C051",
+      "v": "C101",
+      "minutes": 23.3,
+      "miles": 17.5
+    },
+    {
+      "u": "C052",
+      "v": "C059",
+      "minutes": 18.5,
+      "miles": 13.91
+    },
+    {
+      "u": "C052",
+      "v": "C099",
+      "minutes": 17.7,
+      "miles": 13.25
+    },
+    {
+      "u": "C052",
+      "v": "C120",
+      "minutes": 24.1,
+      "miles": 18.1
+    },
+    {
+      "u": "C053",
+      "v": "C057",
+      "minutes": 16.0,
+      "miles": 12.01
+    },
+    {
+      "u": "C053",
+      "v": "C083",
+      "minutes": 23.5,
+      "miles": 17.59
+    },
+    {
+      "u": "C053",
+      "v": "C107",
+      "minutes": 21.0,
+      "miles": 15.75
+    },
+    {
+      "u": "C054",
+      "v": "C055",
+      "minutes": 16.6,
+      "miles": 12.48
+    },
+    {
+      "u": "C054",
+      "v": "C056",
+      "minutes": 22.7,
+      "miles": 17.04
+    },
+    {
+      "u": "C054",
+      "v": "C112",
+      "minutes": 17.1,
+      "miles": 12.83
+    },
+    {
+      "u": "C054",
+      "v": "C117",
+      "minutes": 14.4,
+      "miles": 10.79
+    },
+    {
+      "u": "C055",
+      "v": "C069",
+      "minutes": 12.4,
+      "miles": 9.29
+    },
+    {
+      "u": "C055",
+      "v": "C101",
+      "minutes": 18.8,
+      "miles": 14.12
+    },
+    {
+      "u": "C055",
+      "v": "C112",
+      "minutes": 8.9,
+      "miles": 6.7
+    },
+    {
+      "u": "C056",
+      "v": "C088",
+      "minutes": 17.3,
+      "miles": 12.97
+    },
+    {
+      "u": "C057",
+      "v": "C081",
+      "minutes": 17.0,
+      "miles": 12.72
+    },
+    {
+      "u": "C057",
+      "v": "C083",
+      "minutes": 11.2,
+      "miles": 8.38
+    },
+    {
+      "u": "C057",
+      "v": "C092",
+      "minutes": 17.3,
+      "miles": 12.98
+    },
+    {
+      "u": "C058",
+      "v": "C060",
+      "minutes": 20.9,
+      "miles": 15.69
+    },
+    {
+      "u": "C058",
+      "v": "C062",
+      "minutes": 22.4,
+      "miles": 16.8
+    },
+    {
+      "u": "C058",
+      "v": "C115",
+      "minutes": 11.8,
+      "miles": 8.85
+    },
+    {
+      "u": "C059",
+      "v": "C066",
+      "minutes": 13.6,
+      "miles": 10.18
+    },
+    {
+      "u": "C059",
+      "v": "C070",
+      "minutes": 22.4,
+      "miles": 16.78
+    },
+    {
+      "u": "C059",
+      "v": "C090",
+      "minutes": 16.9,
+      "miles": 12.64
+    },
+    {
+      "u": "C060",
+      "v": "C084",
+      "minutes": 17.2,
+      "miles": 12.89
+    },
+    {
+      "u": "C060",
+      "v": "C085",
+      "minutes": 21.6,
+      "miles": 16.18
+    },
+    {
+      "u": "C060",
+      "v": "C115",
+      "minutes": 13.4,
+      "miles": 10.05
+    },
+    {
+      "u": "C061",
+      "v": "C072",
+      "minutes": 16.2,
+      "miles": 12.16
+    },
+    {
+      "u": "C061",
+      "v": "C082",
+      "minutes": 9.0,
+      "miles": 6.75
+    },
+    {
+      "u": "C061",
+      "v": "C118",
+      "minutes": 18.5,
+      "miles": 13.89
+    },
+    {
+      "u": "C062",
+      "v": "C085",
+      "minutes": 24.4,
+      "miles": 18.28
+    },
+    {
+      "u": "C062",
+      "v": "C096",
+      "minutes": 35.3,
+      "miles": 26.48
+    },
+    {
+      "u": "C062",
+      "v": "C108",
+      "minutes": 22.5,
+      "miles": 16.84
+    },
+    {
+      "u": "C062",
+      "v": "C115",
+      "minutes": 16.0,
+      "miles": 11.97
+    },
+    {
+      "u": "C063",
+      "v": "C067",
+      "minutes": 14.5,
+      "miles": 10.91
+    },
+    {
+      "u": "C063",
+      "v": "C070",
+      "minutes": 17.9,
+      "miles": 13.42
+    },
+    {
+      "u": "C063",
+      "v": "C079",
+      "minutes": 12.8,
+      "miles": 9.61
+    },
+    {
+      "u": "C063",
+      "v": "C090",
+      "minutes": 10.9,
+      "miles": 8.14
+    },
+    {
+      "u": "C064",
+      "v": "C076",
+      "minutes": 18.0,
+      "miles": 13.52
+    },
+    {
+      "u": "C064",
+      "v": "C095",
+      "minutes": 16.3,
+      "miles": 12.21
+    },
+    {
+      "u": "C064",
+      "v": "C100",
+      "minutes": 10.2,
+      "miles": 7.68
+    },
+    {
+      "u": "C064",
+      "v": "C114",
+      "minutes": 18.5,
+      "miles": 13.89
+    },
+    {
+      "u": "C065",
+      "v": "C068",
+      "minutes": 8.9,
+      "miles": 6.66
+    },
+    {
+      "u": "C065",
+      "v": "C088",
+      "minutes": 23.0,
+      "miles": 17.24
+    },
+    {
+      "u": "C065",
+      "v": "C119",
+      "minutes": 18.2,
+      "miles": 13.69
+    },
+    {
+      "u": "C066",
+      "v": "C090",
+      "minutes": 9.7,
+      "miles": 7.26
+    },
+    {
+      "u": "C066",
+      "v": "C116",
+      "minutes": 10.9,
+      "miles": 8.19
+    },
+    {
+      "u": "C067",
+      "v": "C070",
+      "minutes": 20.1,
+      "miles": 15.04
+    },
+    {
+      "u": "C067",
+      "v": "C079",
+      "minutes": 20.3,
+      "miles": 15.22
+    },
+    {
+      "u": "C068",
+      "v": "C088",
+      "minutes": 31.9,
+      "miles": 23.89
+    },
+    {
+      "u": "C068",
+      "v": "C111",
+      "minutes": 25.7,
+      "miles": 19.29
+    },
+    {
+      "u": "C068",
+      "v": "C119",
+      "minutes": 14.8,
+      "miles": 11.12
+    },
+    {
+      "u": "C069",
+      "v": "C101",
+      "minutes": 20.6,
+      "miles": 15.47
+    },
+    {
+      "u": "C069",
+      "v": "C112",
+      "minutes": 13.6,
+      "miles": 10.21
+    },
+    {
+      "u": "C071",
+      "v": "C106",
+      "minutes": 17.0,
+      "miles": 12.73
+    },
+    {
+      "u": "C071",
+      "v": "C108",
+      "minutes": 21.6,
+      "miles": 16.17
+    },
+    {
+      "u": "C072",
+      "v": "C091",
+      "minutes": 21.6,
+      "miles": 16.2
+    },
+    {
+      "u": "C073",
+      "v": "C075",
+      "minutes": 20.3,
+      "miles": 15.19
+    },
+    {
+      "u": "C073",
+      "v": "C082",
+      "minutes": 21.3,
+      "miles": 16.01
+    },
+    {
+      "u": "C073",
+      "v": "C087",
+      "minutes": 10.7,
+      "miles": 8.04
+    },
+    {
+      "u": "C074",
+      "v": "C096",
+      "minutes": 16.7,
+      "miles": 12.51
+    },
+    {
+      "u": "C074",
+      "v": "C097",
+      "minutes": 9.9,
+      "miles": 7.44
+    },
+    {
+      "u": "C074",
+      "v": "C108",
+      "minutes": 22.6,
+      "miles": 16.98
+    },
+    {
+      "u": "C075",
+      "v": "C113",
+      "minutes": 14.8,
+      "miles": 11.08
+    },
+    {
+      "u": "C076",
+      "v": "C100",
+      "minutes": 21.4,
+      "miles": 16.09
+    },
+    {
+      "u": "C076",
+      "v": "C103",
+      "minutes": 12.7,
+      "miles": 9.54
+    },
+    {
+      "u": "C076",
+      "v": "C114",
+      "minutes": 12.7,
+      "miles": 9.54
+    },
+    {
+      "u": "C077",
+      "v": "C083",
+      "minutes": 13.6,
+      "miles": 10.23
+    },
+    {
+      "u": "C077",
+      "v": "C089",
+      "minutes": 10.4,
+      "miles": 7.78
+    },
+    {
+      "u": "C077",
+      "v": "C102",
+      "minutes": 13.2,
+      "miles": 9.87
+    },
+    {
+      "u": "C078",
+      "v": "C091",
+      "minutes": 23.6,
+      "miles": 17.72
+    },
+    {
+      "u": "C078",
+      "v": "C094",
+      "minutes": 20.9,
+      "miles": 15.69
+    },
+    {
+      "u": "C079",
+      "v": "C090",
+      "minutes": 14.4,
+      "miles": 10.78
+    },
+    {
+      "u": "C079",
+      "v": "C116",
+      "minutes": 20.1,
+      "miles": 15.1
+    },
+    {
+      "u": "C080",
+      "v": "C100",
+      "minutes": 10.6,
+      "miles": 7.93
+    },
+    {
+      "u": "C081",
+      "v": "C092",
+      "minutes": 15.4,
+      "miles": 11.54
+    },
+    {
+      "u": "C081",
+      "v": "C110",
+      "minutes": 9.6,
+      "miles": 7.24
+    },
+    {
+      "u": "C082",
+      "v": "C106",
+      "minutes": 21.8,
+      "miles": 16.38
+    },
+    {
+      "u": "C082",
+      "v": "C118",
+      "minutes": 9.7,
+      "miles": 7.27
+    },
+    {
+      "u": "C083",
+      "v": "C092",
+      "minutes": 15.9,
+      "miles": 11.89
+    },
+    {
+      "u": "C083",
+      "v": "C107",
+      "minutes": 21.1,
+      "miles": 15.85
+    },
+    {
+      "u": "C084",
+      "v": "C100",
+      "minutes": 22.9,
+      "miles": 17.14
+    },
+    {
+      "u": "C084",
+      "v": "C103",
+      "minutes": 25.7,
+      "miles": 19.25
+    },
+    {
+      "u": "C085",
+      "v": "C115",
+      "minutes": 23.1,
+      "miles": 17.3
+    },
+    {
+      "u": "C086",
+      "v": "C097",
+      "minutes": 14.1,
+      "miles": 10.59
+    },
+    {
+      "u": "C086",
+      "v": "C098",
+      "minutes": 9.4,
+      "miles": 7.04
+    },
+    {
+      "u": "C086",
+      "v": "C108",
+      "minutes": 11.6,
+      "miles": 8.72
+    },
+    {
+      "u": "C087",
+      "v": "C113",
+      "minutes": 15.9,
+      "miles": 11.92
+    },
+    {
+      "u": "C089",
+      "v": "C102",
+      "minutes": 13.8,
+      "miles": 10.36
+    },
+    {
+      "u": "C089",
+      "v": "C113",
+      "minutes": 12.6,
+      "miles": 9.44
+    },
+    {
+      "u": "C090",
+      "v": "C116",
+      "minutes": 13.8,
+      "miles": 10.33
+    },
+    {
+      "u": "C091",
+      "v": "C094",
+      "minutes": 28.3,
+      "miles": 21.26
+    },
+    {
+      "u": "C092",
+      "v": "C110",
+      "minutes": 20.6,
+      "miles": 15.48
+    },
+    {
+      "u": "C093",
+      "v": "C095",
+      "minutes": 8.9,
+      "miles": 6.69
+    },
+    {
+      "u": "C093",
+      "v": "C099",
+      "minutes": 25.0,
+      "miles": 18.78
+    },
+    {
+      "u": "C093",
+      "v": "C114",
+      "minutes": 19.8,
+      "miles": 14.89
+    },
+    {
+      "u": "C093",
+      "v": "C120",
+      "minutes": 10.3,
+      "miles": 7.72
+    },
+    {
+      "u": "C095",
+      "v": "C120",
+      "minutes": 17.4,
+      "miles": 13.06
+    },
+    {
+      "u": "C096",
+      "v": "C097",
+      "minutes": 26.5,
+      "miles": 19.85
+    },
+    {
+      "u": "C097",
+      "v": "C098",
+      "minutes": 15.9,
+      "miles": 11.93
+    },
+    {
+      "u": "C097",
+      "v": "C108",
+      "minutes": 13.4,
+      "miles": 10.02
+    },
+    {
+      "u": "C098",
+      "v": "C108",
+      "minutes": 20.0,
+      "miles": 15.0
+    },
+    {
+      "u": "C099",
+      "v": "C120",
+      "minutes": 15.9,
+      "miles": 11.9
+    },
+    {
+      "u": "C101",
+      "v": "C112",
+      "minutes": 9.9,
+      "miles": 7.43
+    },
+    {
+      "u": "C102",
+      "v": "C104",
+      "minutes": 12.9,
+      "miles": 9.67
+    },
+    {
+      "u": "C103",
+      "v": "C114",
+      "minutes": 23.4,
+      "miles": 17.56
+    },
+    {
+      "u": "C106",
+      "v": "C118",
+      "minutes": 12.4,
+      "miles": 9.33
+    },
+    {
+      "u": "C109",
+      "v": "C110",
+      "minutes": 14.7,
+      "miles": 11.01
+    },
+    {
+      "u": "C109",
+      "v": "C111",
+      "minutes": 20.6,
+      "miles": 15.43
+    },
+    {
+      "u": "C109",
+      "v": "C117",
+      "minutes": 15.5,
+      "miles": 11.63
+    },
+    {
+      "u": "C109",
+      "v": "C119",
+      "minutes": 18.3,
+      "miles": 13.73
+    },
+    {
+      "u": "C111",
+      "v": "C119",
+      "minutes": 16.6,
+      "miles": 12.43
+    },
+    {
+      "u": "C117",
+      "v": "C119",
+      "minutes": 17.7,
+      "miles": 13.26
+    },
+    {
+      "u": "C017",
+      "v": "K01",
+      "minutes": 2.5,
+      "miles": 1.04
+    },
+    {
+      "u": "C016",
+      "v": "K02",
+      "minutes": 2.0,
+      "miles": 0.83
+    },
+    {
+      "u": "C084",
+      "v": "K03",
+      "minutes": 2.8,
+      "miles": 1.16
+    },
+    {
+      "u": "C097",
+      "v": "K04",
+      "minutes": 1.1,
+      "miles": 0.44
+    },
+    {
+      "u": "C013",
+      "v": "K05",
+      "minutes": 2.2,
+      "miles": 0.91
+    },
+    {
+      "u": "C083",
+      "v": "K06",
+      "minutes": 1.7,
+      "miles": 0.73
+    },
+    {
+      "u": "C008",
+      "v": "K07",
+      "minutes": 2.4,
+      "miles": 0.99
+    },
+    {
+      "u": "C099",
+      "v": "K08",
+      "minutes": 2.2,
+      "miles": 0.91
+    },
+    {
+      "u": "C028",
+      "v": "K09",
+      "minutes": 1.1,
+      "miles": 0.46
+    },
+    {
+      "u": "C025",
+      "v": "K10",
+      "minutes": 2.0,
+      "miles": 0.84
+    },
+    {
+      "u": "C018",
+      "v": "K11",
+      "minutes": 1.8,
+      "miles": 0.74
+    },
+    {
+      "u": "C084",
+      "v": "K12",
+      "minutes": 1.9,
+      "miles": 0.8
+    },
+    {
+      "u": "C004",
+      "v": "K13",
+      "minutes": 1.9,
+      "miles": 0.8
+    },
+    {
+      "u": "C105",
+      "v": "K14",
+      "minutes": 2.1,
+      "miles": 0.87
+    }
+  ]
+}

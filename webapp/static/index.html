@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareAccess - healthcare affordability and access planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <h1 class="wordmark">CareAccess</h1>
+      <p class="tagline">Find affordable care and decide where new clinics should go.</p>
+    </div>
+    <form class="region-picker" id="region-form" aria-label="Choose a region">
+      <label>Region
+        <select id="preset-select"></select>
+      </label>
+      <label class="seed-field">Seed
+        <input id="seed-input" type="number" min="0" max="10000000" step="1" value="463">
+      </label>
+      <button type="submit" class="button">Load region</button>
+    </form>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-patient" aria-controls="view-patient" aria-selected="true" data-tab="patient">Find care</button>
+    <button role="tab" id="tab-planner" aria-controls="view-planner" aria-selected="false" data-tab="planner">Plan new clinics</button>
+    <button role="tab" id="tab-experiments" aria-controls="view-experiments" aria-selected="false" data-tab="experiments">Experiments</button>
+    <button role="tab" id="tab-verify" aria-controls="view-verify" aria-selected="false" data-tab="verify">Verify algorithms</button>
+    <p class="region-summary" id="region-summary" aria-live="polite"></p>
+  </nav>
+
+  <main>
+    <!-- ============================== Find care (patient view) -->
+    <section class="view" id="view-patient" role="tabpanel" aria-labelledby="tab-patient">
+      <aside class="sidebar">
+        <form id="patient-form" class="controls">
+          <label class="field">Where does the patient live?
+            <select id="home-select"></select>
+          </label>
+          <fieldset class="field">
+            <legend>Insurance</legend>
+            <div class="segmented" id="insurance-group"></div>
+          </fieldset>
+          <label class="field">Value of travel time
+            <span class="field-value" id="time-value-out"></span>
+            <input id="time-value" type="range" min="0" max="3" step="0.05" value="0.5">
+            <span class="hint">Lost wages and gas, counted for the round trip.</span>
+          </label>
+          <label class="field">Longest acceptable trip
+            <span class="field-value" id="max-minutes-out"></span>
+            <input id="max-minutes" type="range" min="10" max="190" step="5" value="190">
+          </label>
+        </form>
+
+        <div class="alert" id="patient-error" role="alert" hidden></div>
+
+        <div class="route-sign" id="route-sign" aria-live="polite">
+          <p class="sign-kicker">Most affordable care</p>
+          <p class="sign-name" id="sign-name">Choose a home town</p>
+          <div class="sign-facts">
+            <p><span class="sign-big" id="sign-minutes">-</span> min each way</p>
+            <p><span class="sign-big" id="sign-total">-</span> total cost</p>
+          </div>
+          <p class="sign-detail" id="sign-detail"></p>
+        </div>
+
+        <div class="compare" id="compare-box"></div>
+
+        <h2 class="panel-title">Every clinic, cheapest first</h2>
+        <div class="table-wrap">
+          <table class="data-table" id="options-table">
+            <thead><tr><th>#</th><th>Clinic</th><th class="num">Trip</th><th class="num">Fee</th><th class="num">Travel</th><th class="num">Total</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="excluded-note"></p>
+        <p class="hint" id="patient-runtime"></p>
+      </aside>
+      <div class="map-pane">
+        <svg class="map" id="patient-map" role="img" aria-label="Map of the region with the patient's route"></svg>
+        <div class="map-legend" id="patient-legend"></div>
+      </div>
+    </section>
+
+    <!-- ============================== Plan new clinics (planner view) -->
+    <section class="view" id="view-planner" role="tabpanel" aria-labelledby="tab-planner" hidden>
+      <aside class="sidebar">
+        <form id="planner-form" class="controls">
+          <label class="field">New clinics to open
+            <span class="field-value" id="k-out"></span>
+            <input id="k-input" type="range" min="0" max="10" step="1" value="5">
+          </label>
+          <label class="field">Method
+            <select id="method-select"></select>
+          </label>
+          <label class="field">Good access means a trip of at most
+            <span class="field-value" id="threshold-out"></span>
+            <input id="threshold-input" type="range" min="10" max="90" step="5" value="30">
+          </label>
+          <button type="submit" class="button button-primary" id="plan-button">Place clinics</button>
+        </form>
+
+        <div class="alert" id="planner-error" role="alert" hidden></div>
+
+        <h2 class="panel-title">Access now and with the new clinics</h2>
+        <table class="data-table metrics-table" id="metrics-table">
+          <thead><tr><th>Measure</th><th class="num">Now</th><th class="num">After</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
+        <h2 class="panel-title">Where to open them, in the order chosen</h2>
+        <ol class="site-list" id="site-list"></ol>
+        <p class="hint" id="planner-notes"></p>
+      </aside>
+      <div class="map-pane">
+        <div class="map-toolbar">
+          <div class="segmented compact" id="planner-view-toggle" role="group" aria-label="Show travel times">
+            <button type="button" data-view="before">Now</button>
+            <button type="button" data-view="after" aria-pressed="true">With new clinics</button>
+          </div>
+        </div>
+        <svg class="map" id="planner-map" role="img" aria-label="Map shaded by travel time to the nearest clinic"></svg>
+        <div class="map-legend" id="planner-legend"></div>
+      </div>
+    </section>
+
+    <!-- ============================== Experiments -->
+    <section class="view view-scroll" id="view-experiments" role="tabpanel" aria-labelledby="tab-experiments" hidden>
+      <div class="prose">
+        <h2>What the simulations show</h2>
+        <p id="experiments-intro">Loading results...</p>
+      </div>
+      <div class="chart-grid" id="chart-grid"></div>
+    </section>
+
+    <!-- ============================== Verification -->
+    <section class="view view-scroll" id="view-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
+      <div class="prose">
+        <h2>Checking the code against hand-worked examples</h2>
+        <p>Both examples are traced by hand in the report. This page runs the real
+           algorithms on the same inputs and compares every answer.</p>
+        <p class="verdict" id="verify-verdict"></p>
+      </div>
+      <div class="verify-grid">
+        <article class="verify-card">
+          <h3>Example 1: Dijkstra and cost ranking</h3>
+          <p class="hint">An uninsured patient at H; travel is worth $0.50 a minute, there and back.</p>
+          <svg class="mini-map" id="toy1-map" role="img" aria-label="Toy road network for example 1"></svg>
+          <h4>Dijkstra, one vertex at a time</h4>
+          <table class="data-table" id="toy1-trace"><thead><tr><th>Step</th><th>Visit</th><th class="num">Distance</th><th>Improved</th></tr></thead><tbody></tbody></table>
+          <h4>Cost of each clinic</h4>
+          <table class="data-table" id="toy1-costs"><thead><tr><th>Clinic</th><th class="num">Trip</th><th class="num">Fee</th><th class="num">Travel</th><th class="num">Total</th></tr></thead><tbody></tbody></table>
+          <h4>Checks</h4>
+          <ul class="checks" id="toy1-checks"></ul>
+        </article>
+        <article class="verify-card">
+          <h3>Example 2: greedy k-center against brute force</h3>
+          <p class="hint">Six towns on one highway, an existing clinic in T1, one new clinic to place.</p>
+          <svg class="mini-map" id="toy2-map" role="img" aria-label="Toy highway for example 2"></svg>
+          <h4>Every possible site (brute force)</h4>
+          <table class="data-table" id="toy2-brute"><thead><tr><th>New clinic in</th><th class="num">Worst trip</th><th>Worst-off town</th></tr></thead><tbody></tbody></table>
+          <h4>Greedy</h4>
+          <p id="toy2-greedy"></p>
+          <h4>Checks</h4>
+          <ul class="checks" id="toy2-checks"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+{
+  "generated": "2026-12-04T22:18:51",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "quick": false
+  },
+  "region": {
+    "description": "Synthetic region (seed 463): 120 communities, 14 clinics, 599,953 residents.",
+    "communities": 120,
+    "clinics": 14,
+    "vertices": 134,
+    "roads": 243,
+    "population": 599953
+  },
+  "settings": {
+    "time_value": 0.5,
+    "threshold": 30.0,
+    "new_clinic_fees": {
+      "private": 30.0,
+      "medicare": 20.0,
+      "medicaid": 0.0,
+      "uninsured": 30.0
+    }
+  },
+  "sim_a": {
+    "time_value": 0.5,
+    "groups": [
+      {
+        "group": "All patients",
+        "patients": 5000,
+        "pct_differ": 30.2,
+        "mean_savings_all": 18.6,
+        "mean_savings_when_differ": 61.52,
+        "median_savings_when_differ": 32.1,
+        "mean_extra_minutes_when_differ": 26.4,
+        "mean_cost_nearest": 87.17,
+        "mean_cost_recommended": 68.57,
+        "mean_minutes_nearest": 32.2,
+        "mean_minutes_recommended": 40.1,
+        "pct_recommended_within_threshold": 49.2
+      },
+      {
+        "group": "private",
+        "patients": 2743,
+        "pct_differ": 20.6,
+        "mean_savings_all": 3.26,
+        "mean_savings_when_differ": 15.81,
+        "median_savings_when_differ": 11.8,
+        "mean_extra_minutes_when_differ": 5.7,
+        "mean_cost_nearest": 78.78,
+        "mean_cost_recommended": 75.52,
+        "mean_minutes_nearest": 31.8,
+        "mean_minutes_recommended": 33.0,
+        "pct_recommended_within_threshold": 51.3
+      },
+      {
+        "group": "medicaid",
+        "patients": 1071,
+        "pct_differ": 45.8,
+        "mean_savings_all": 47.0,
+        "mean_savings_when_differ": 102.52,
+        "median_savings_when_differ": 87.0,
+        "mean_extra_minutes_when_differ": 48.9,
+        "mean_cost_nearest": 103.66,
+        "mean_cost_recommended": 56.66,
+        "mean_minutes_nearest": 32.3,
+        "mean_minutes_recommended": 54.7,
+        "pct_recommended_within_threshold": 50.0
+      },
+      {
+        "group": "medicare",
+        "patients": 789,
+        "pct_differ": 17.2,
+        "mean_savings_all": 0.84,
+        "mean_savings_when_differ": 4.85,
+        "median_savings_when_differ": 4.7,
+        "mean_extra_minutes_when_differ": 5.6,
+        "mean_cost_nearest": 62.41,
+        "mean_cost_recommended": 61.57,
+        "mean_minutes_nearest": 33.1,
+        "mean_minutes_recommended": 34.1,
+        "pct_recommended_within_threshold": 51.2
+      },
+      {
+        "group": "uninsured",
+        "patients": 397,
+        "pct_differ": 80.4,
+        "mean_savings_all": 83.3,
+        "mean_savings_when_differ": 103.67,
+        "median_savings_when_differ": 89.6,
+        "mean_extra_minutes_when_differ": 37.4,
+        "mean_cost_nearest": 149.92,
+        "mean_cost_recommended": 66.62,
+        "mean_minutes_nearest": 32.3,
+        "mean_minutes_recommended": 62.3,
+        "pct_recommended_within_threshold": 28.0
+      },
+      {
+        "group": "urban",
+        "patients": 4257,
+        "pct_differ": 31.3,
+        "mean_savings_all": 17.52,
+        "mean_savings_when_differ": 56.03,
+        "median_savings_when_differ": 24.9,
+        "mean_extra_minutes_when_differ": 24.7,
+        "mean_cost_nearest": 83.28,
+        "mean_cost_recommended": 65.76,
+        "mean_minutes_nearest": 30.2,
+        "mean_minutes_recommended": 37.9,
+        "pct_recommended_within_threshold": 52.7
+      },
+      {
+        "group": "rural",
+        "patients": 743,
+        "pct_differ": 24.4,
+        "mean_savings_all": 24.82,
+        "mean_savings_when_differ": 101.88,
+        "median_savings_when_differ": 120.0,
+        "mean_extra_minutes_when_differ": 39.1,
+        "mean_cost_nearest": 109.51,
+        "mean_cost_recommended": 84.69,
+        "mean_minutes_nearest": 43.5,
+        "mean_minutes_recommended": 53.1,
+        "pct_recommended_within_threshold": 28.9
+      }
+    ],
+    "sensitivity": [
+      {
+        "time_value": 0.0,
+        "pct_differ_all": 82.0,
+        "mean_savings_all": 35.95,
+        "pct_differ_urban": 80.4,
+        "mean_savings_urban": 33.87,
+        "pct_differ_rural": 91.5,
+        "mean_savings_rural": 47.88
+      },
+      {
+        "time_value": 0.1,
+        "pct_differ_all": 69.4,
+        "mean_savings_all": 29.19,
+        "pct_differ_urban": 69.2,
+        "mean_savings_urban": 27.6,
+        "pct_differ_rural": 70.4,
+        "mean_savings_rural": 38.28
+      },
+      {
+        "time_value": 0.25,
+        "pct_differ_all": 41.2,
+        "mean_savings_all": 23.1,
+        "pct_differ_urban": 41.1,
+        "mean_savings_urban": 21.75,
+        "pct_differ_rural": 42.1,
+        "mean_savings_rural": 30.88
+      },
+      {
+        "time_value": 0.5,
+        "pct_differ_all": 30.2,
+        "mean_savings_all": 18.6,
+        "pct_differ_urban": 31.3,
+        "mean_savings_urban": 17.52,
+        "pct_differ_rural": 24.4,
+        "mean_savings_rural": 24.82
+      },
+      {
+        "time_value": 0.75,
+        "pct_differ_all": 27.0,
+        "mean_savings_all": 14.8,
+        "pct_differ_urban": 27.6,
+        "mean_savings_urban": 13.86,
+        "pct_differ_rural": 23.4,
+        "mean_savings_rural": 20.19
+      },
+      {
+        "time_value": 1.0,
+        "pct_differ_all": 24.5,
+        "mean_savings_all": 11.17,
+        "pct_differ_urban": 25.1,
+        "mean_savings_urban": 10.38,
+        "pct_differ_rural": 20.9,
+        "mean_savings_rural": 15.7
+      },
+      {
+        "time_value": 1.5,
+        "pct_differ_all": 16.4,
+        "mean_savings_all": 8.91,
+        "pct_differ_urban": 16.7,
+        "mean_savings_urban": 8.58,
+        "pct_differ_rural": 14.4,
+        "mean_savings_rural": 10.79
+      },
+      {
+        "time_value": 2.0,
+        "pct_differ_all": 13.4,
+        "mean_savings_all": 7.5,
+        "pct_differ_urban": 13.4,
+        "mean_savings_urban": 7.6,
+        "pct_differ_rural": 13.1,
+        "mean_savings_rural": 6.92
+      },
+      {
+        "time_value": 3.0,
+        "pct_differ_all": 8.8,
+        "mean_savings_all": 5.79,
+        "pct_differ_urban": 9.5,
+        "mean_savings_urban": 6.28,
+        "pct_differ_rural": 4.8,
+        "mean_savings_rural": 3.03
+      }
+    ],
+    "recommended_type_counts": {
+      "community_health_center": 2704,
+      "free_clinic": 332,
+      "hospital_outpatient": 796,
+      "urgent_care": 1168
+    }
+  },
+  "sim_b": {
+    "k_curve": [
+      {
+        "k": 0,
+        "kcenter_max": 103.4,
+        "kcenter_avg": 31.8,
+        "kcenter_within": 58.0,
+        "kmedian_max": 103.4,
+        "kmedian_avg": 31.8,
+        "kmedian_within": 58.0,
+        "random_max": 103.4,
+        "random_avg": 31.8,
+        "random_within": 58.0
+      },
+      {
+        "k": 1,
+        "kcenter_max": 89.4,
+        "kcenter_avg": 25.2,
+        "kcenter_within": 58.7,
+        "kmedian_max": 89.4,
+        "kmedian_avg": 19.1,
+        "kmedian_within": 80.0,
+        "random_max": 101.1,
+        "random_avg": 29.4,
+        "random_within": 62.0
+      },
+      {
+        "k": 2,
+        "kcenter_max": 80.7,
+        "kcenter_avg": 24.3,
+        "kcenter_within": 59.6,
+        "kmedian_max": 89.4,
+        "kmedian_avg": 16.9,
+        "kmedian_within": 83.0,
+        "random_max": 96.9,
+        "random_avg": 28.0,
+        "random_within": 62.8
+      },
+      {
+        "k": 3,
+        "kcenter_max": 64.9,
+        "kcenter_avg": 23.9,
+        "kcenter_within": 60.4,
+        "kmedian_max": 89.4,
+        "kmedian_avg": 15.7,
+        "kmedian_within": 86.5,
+        "random_max": 93.5,
+        "random_avg": 26.0,
+        "random_within": 66.1
+      },
+      {
+        "k": 4,
+        "kcenter_max": 58.1,
+        "kcenter_avg": 23.0,
+        "kcenter_within": 62.5,
+        "kmedian_max": 89.4,
+        "kmedian_avg": 14.7,
+        "kmedian_within": 89.6,
+        "random_max": 96.5,
+        "random_avg": 26.2,
+        "random_within": 67.0
+      },
+      {
+        "k": 5,
+        "kcenter_max": 50.7,
+        "kcenter_avg": 18.6,
+        "kcenter_within": 78.9,
+        "kmedian_max": 89.4,
+        "kmedian_avg": 13.8,
+        "kmedian_within": 92.3,
+        "random_max": 86.9,
+        "random_avg": 21.3,
+        "random_within": 74.8
+      },
+      {
+        "k": 6,
+        "kcenter_max": 47.0,
+        "kcenter_avg": 18.0,
+        "kcenter_within": 81.9,
+        "kmedian_max": 89.4,
+        "kmedian_avg": 12.8,
+        "kmedian_within": 92.3,
+        "random_max": 86.9,
+        "random_avg": 21.6,
+        "random_within": 73.7
+      },
+      {
+        "k": 7,
+        "kcenter_max": 43.6,
+        "kcenter_avg": 17.7,
+        "kcenter_within": 82.9,
+        "kmedian_max": 60.8,
+        "kmedian_avg": 11.9,
+        "kmedian_within": 93.6,
+        "random_max": 84.4,
+        "random_avg": 20.8,
+        "random_within": 75.8
+      },
+      {
+        "k": 8,
+        "kcenter_max": 43.1,
+        "kcenter_avg": 17.4,
+        "kcenter_within": 84.1,
+        "kmedian_max": 60.8,
+        "kmedian_avg": 11.2,
+        "kmedian_within": 93.6,
+        "random_max": 87.6,
+        "random_avg": 22.7,
+        "random_within": 72.7
+      },
+      {
+        "k": 9,
+        "kcenter_max": 41.4,
+        "kcenter_avg": 17.2,
+        "kcenter_within": 84.7,
+        "kmedian_max": 60.8,
+        "kmedian_avg": 10.6,
+        "kmedian_within": 93.6,
+        "random_max": 78.2,
+        "random_avg": 18.0,
+        "random_within": 80.8
+      },
+      {
+        "k": 10,
+        "kcenter_max": 40.7,
+        "kcenter_avg": 16.5,
+        "kcenter_within": 84.8,
+        "kmedian_max": 60.8,
+        "kmedian_avg": 10.1,
+        "kmedian_within": 93.6,
+        "random_max": 76.2,
+        "random_avg": 18.0,
+        "random_within": 81.2
+      }
+    ],
+    "ratios": {
+      "instances": 300,
+      "mean_ratio": 1.184,
+      "median_ratio": 1.143,
+      "max_ratio": 1.808,
+      "pct_optimal": 22.7,
+      "mean_random_ratio": 1.552,
+      "histogram": [
+        {
+          "bin": "optimal (1.0)",
+          "count": 68
+        },
+        {
+          "bin": "1.0-1.1",
+          "count": 58
+        },
+        {
+          "bin": "1.1-1.2",
+          "count": 52
+        },
+        {
+          "bin": "1.2-1.3",
+          "count": 47
+        },
+        {
+          "bin": "1.3-1.4",
+          "count": 35
+        },
+        {
+          "bin": "1.4-1.5",
+          "count": 17
+        },
+        {
+          "bin": "1.5-1.6",
+          "count": 16
+        },
+        {
+          "bin": "1.6-1.7",
+          "count": 5
+        },
+        {
+          "bin": "1.7-1.8",
+          "count": 1
+        },
+        {
+          "bin": "1.8-1.9",
+          "count": 1
+        },
+        {
+          "bin": "1.9-2.0",
+          "count": 0
+        }
+      ],
+      "by_k": [
+        {
+          "k": 1,
+          "instances": 100,
+          "mean_greedy_ratio": 1.137,
+          "max_greedy_ratio": 1.736,
+          "pct_greedy_optimal": 30.0,
+          "mean_random_ratio": 1.325
+        },
+        {
+          "k": 2,
+          "instances": 100,
+          "mean_greedy_ratio": 1.203,
+          "max_greedy_ratio": 1.657,
+          "pct_greedy_optimal": 19.0,
+          "mean_random_ratio": 1.551
+        },
+        {
+          "k": 3,
+          "instances": 100,
+          "mean_greedy_ratio": 1.211,
+          "max_greedy_ratio": 1.808,
+          "pct_greedy_optimal": 19.0,
+          "mean_random_ratio": 1.78
+        }
+      ]
+    }
+  },
+  "sim_c": {
+    "dijkstra": [
+      {
+        "communities": 50,
+        "vertices": 55,
+        "edges": 100,
+        "dijkstra_ms": 0.031,
+        "ns_per_unit": 34.6,
+        "greedy_k5_ms": 0.22
+      },
+      {
+        "communities": 100,
+        "vertices": 110,
+        "edges": 208,
+        "dijkstra_ms": 0.069,
+        "ns_per_unit": 31.9,
+        "greedy_k5_ms": 0.44
+      },
+      {
+        "communities": 200,
+        "vertices": 220,
+        "edges": 406,
+        "dijkstra_ms": 0.137,
+        "ns_per_unit": 28.0,
+        "greedy_k5_ms": 0.88
+      },
+      {
+        "communities": 400,
+        "vertices": 440,
+        "edges": 783,
+        "dijkstra_ms": 0.287,
+        "ns_per_unit": 26.7,
+        "greedy_k5_ms": 1.9
+      },
+      {
+        "communities": 800,
+        "vertices": 880,
+        "edges": 1546,
+        "dijkstra_ms": 0.585,
+        "ns_per_unit": 24.7,
+        "greedy_k5_ms": 3.98
+      },
+      {
+        "communities": 1600,
+        "vertices": 1760,
+        "edges": 3067,
+        "dijkstra_ms": 1.291,
+        "ns_per_unit": 24.8,
+        "greedy_k5_ms": 9.27
+      }
+    ],
+    "allpairs": [
+      {
+        "vertices": 27,
+        "edges": 52,
+        "floyd_warshall_ms": 0.5,
+        "repeated_dijkstra_ms": 0.5
+      },
+      {
+        "vertices": 55,
+        "edges": 100,
+        "floyd_warshall_ms": 2.1,
+        "repeated_dijkstra_ms": 1.7
+      },
+      {
+        "vertices": 110,
+        "edges": 208,
+        "floyd_warshall_ms": 17.0,
+        "repeated_dijkstra_ms": 7.4
+      },
+      {
+        "vertices": 220,
+        "edges": 406,
+        "floyd_warshall_ms": 104.4,
+        "repeated_dijkstra_ms": 30.7
+      },
+      {
+        "vertices": 440,
+        "edges": 783,
+        "floyd_warshall_ms": 840.5,
+        "repeated_dijkstra_ms": 128.9
+      }
+    ],
+    "bruteforce": [
+      {
+        "k": 1,
+        "towns": 28,
+        "site_sets": 28,
+        "brute_force_ms": 0.6,
+        "greedy_ms": 0.036,
+        "optimal_radius": 130.4,
+        "greedy_radius": 160.7
+      },
+      {
+        "k": 2,
+        "towns": 28,
+        "site_sets": 378,
+        "brute_force_ms": 1.0,
+        "greedy_ms": 0.058,
+        "optimal_radius": 76.0,
+        "greedy_radius": 147.9
+      },
+      {
+        "k": 3,
+        "towns": 28,
+        "site_sets": 3276,
+        "brute_force_ms": 5.1,
+        "greedy_ms": 0.072,
+        "optimal_radius": 60.4,
+        "greedy_radius": 71.9
+      },
+      {
+        "k": 4,
+        "towns": 28,
+        "site_sets": 20475,
+        "brute_force_ms": 35.6,
+        "greedy_ms": 0.09,
+        "optimal_radius": 50.2,
+        "greedy_radius": 66.1
+      },
+      {
+        "k": 5,
+        "towns": 28,
+        "site_sets": 98280,
+        "brute_force_ms": 180.5,
+        "greedy_ms": 0.109,
+        "optimal_radius": 49.9,
+        "greedy_radius": 65.2
+      },
+      {
+        "k": 6,
+        "towns": 28,
+        "site_sets": 376740,
+        "brute_force_ms": 641.5,
+        "greedy_ms": 0.13,
+        "optimal_radius": 40.1,
+        "greedy_radius": 60.4
+      }
+    ]
+  },
+  "sim_d": [
+    {
+      "scenario": "Current clinics",
+      "worst_minutes": 103.4,
+      "avg_minutes": 31.8,
+      "median_minutes": 35.0,
+      "pct_residents_within_30": 58.0,
+      "all_mean_cost": 68.57,
+      "all_mean_minutes": 40.1,
+      "rural_mean_cost": 84.69,
+      "rural_mean_minutes": 53.1,
+      "uninsured_mean_cost": 66.62,
+      "uninsured_mean_minutes": 62.3
+    },
+    {
+      "scenario": "+5 at greedy k-center sites",
+      "worst_minutes": 50.7,
+      "avg_minutes": 19.1,
+      "median_minutes": 22.6,
+      "pct_residents_within_30": 76.8,
+      "all_mean_cost": 45.76,
+      "all_mean_minutes": 22.0,
+      "rural_mean_cost": 55.38,
+      "rural_mean_minutes": 29.8,
+      "uninsured_mean_cost": 43.2,
+      "uninsured_mean_minutes": 30.2
+    },
+    {
+      "scenario": "+5 at greedy k-median sites",
+      "worst_minutes": 89.4,
+      "avg_minutes": 14.4,
+      "median_minutes": 21.2,
+      "pct_residents_within_30": 92.3,
+      "all_mean_cost": 40.73,
+      "all_mean_minutes": 17.0,
+      "rural_mean_cost": 66.65,
+      "rural_mean_minutes": 39.2,
+      "uninsured_mean_cost": 41.1,
+      "uninsured_mean_minutes": 26.7
+    }
+  ],
+  "runtime_seconds": 5.7
+}

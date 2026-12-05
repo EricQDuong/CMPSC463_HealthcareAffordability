@@ -1,0 +1,6 @@
+# The web app, the algorithms and the tests use only the Python standard library
+# (Python 3.8 or newer). Nothing has to be installed to run them.
+#
+# Optional, only to redraw the report's PNG charts with
+# "python -m experiments.run_experiments" (the charts are already in the repo):
+#   pip install matplotlib

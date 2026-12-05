@@ -1,0 +1,112 @@
+{
+  "name": "Toy example 1 - patient routing",
+  "description": "Five-vertex road network from report section 5.1.",
+  "seed": null,
+  "communities": [
+    {
+      "id": "H",
+      "name": "Home (H)",
+      "x": 10.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "A",
+      "name": "Town A",
+      "x": 38.0,
+      "y": 30.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "B",
+      "name": "Town B",
+      "x": 38.0,
+      "y": 72.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    }
+  ],
+  "clinics": [
+    {
+      "id": "X",
+      "name": "Clinic X (hospital outpatient)",
+      "type": "hospital_outpatient",
+      "x": 62.0,
+      "y": 18.0,
+      "host": "A",
+      "copays": {
+        "private": 50.0,
+        "medicare": 35.0,
+        "medicaid": 5.0
+      },
+      "self_pay_price": 180.0
+    },
+    {
+      "id": "Y",
+      "name": "Clinic Y (community health center)",
+      "type": "community_health_center",
+      "x": 70.0,
+      "y": 84.0,
+      "host": "B",
+      "copays": {
+        "private": 30.0,
+        "medicare": 20.0,
+        "medicaid": 0.0,
+        "uninsured": 40.0
+      },
+      "self_pay_price": null
+    }
+  ],
+  "roads": [
+    {
+      "u": "H",
+      "v": "A",
+      "minutes": 10.0,
+      "miles": 10.0
+    },
+    {
+      "u": "H",
+      "v": "B",
+      "minutes": 25.0,
+      "miles": 25.0
+    },
+    {
+      "u": "A",
+      "v": "B",
+      "minutes": 10.0,
+      "miles": 10.0
+    },
+    {
+      "u": "A",
+      "v": "X",
+      "minutes": 5.0,
+      "miles": 5.0
+    },
+    {
+      "u": "B",
+      "v": "Y",
+      "minutes": 10.0,
+      "miles": 10.0
+    }
+  ]
+}

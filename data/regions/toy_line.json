@@ -1,0 +1,146 @@
+{
+  "name": "Toy example 2 - clinic placement",
+  "description": "Six towns on one highway, one existing clinic, k = 1 (report 5.2).",
+  "seed": null,
+  "communities": [
+    {
+      "id": "T1",
+      "name": "Town T1",
+      "x": 5.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "T2",
+      "name": "Town T2",
+      "x": 14.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "T3",
+      "name": "Town T3",
+      "x": 23.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "T4",
+      "name": "Town T4",
+      "x": 50.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "T5",
+      "name": "Town T5",
+      "x": 59.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    },
+    {
+      "id": "T6",
+      "name": "Town T6",
+      "x": 86.0,
+      "y": 50.0,
+      "population": 1000,
+      "area": "rural",
+      "insurance_mix": {
+        "private": 0.25,
+        "medicaid": 0.25,
+        "medicare": 0.25,
+        "uninsured": 0.25
+      }
+    }
+  ],
+  "clinics": [
+    {
+      "id": "K1",
+      "name": "Existing clinic in T1",
+      "type": "community_health_center",
+      "x": 5.0,
+      "y": 40.0,
+      "host": "T1",
+      "copays": {
+        "private": 30.0,
+        "medicare": 20.0,
+        "medicaid": 0.0,
+        "uninsured": 40.0
+      },
+      "self_pay_price": null
+    }
+  ],
+  "roads": [
+    {
+      "u": "T1",
+      "v": "T2",
+      "minutes": 10.0,
+      "miles": 10.0
+    },
+    {
+      "u": "T2",
+      "v": "T3",
+      "minutes": 10.0,
+      "miles": 10.0
+    },
+    {
+      "u": "T3",
+      "v": "T4",
+      "minutes": 30.0,
+      "miles": 30.0
+    },
+    {
+      "u": "T4",
+      "v": "T5",
+      "minutes": 10.0,
+      "miles": 10.0
+    },
+    {
+      "u": "T5",
+      "v": "T6",
+      "minutes": 30.0,
+      "miles": 30.0
+    },
+    {
+      "u": "T1",
+      "v": "K1",
+      "minutes": 0.0,
+      "miles": 0.0
+    }
+  ]
+}

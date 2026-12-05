@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# PyCharm / IDE settings
+.idea/
+.vscode/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Word lock files created while the report is open
+~$*.docx
