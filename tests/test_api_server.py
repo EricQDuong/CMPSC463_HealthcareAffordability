@@ -15,12 +15,12 @@ class TestApiFunctions(unittest.TestCase):
         ids = [p["id"] for p in data["presets"]]
         self.assertIn("default", ids)
         self.assertIn("toy_patient", ids)
-        self.assertEqual(set(data["methods"]),
-                         {"greedy_kcenter", "greedy_kmedian", "bruteforce_kcenter", "random"})
+        self.assertEqual(set(data["methods"]), {"greedy", "optimal"})
+        self.assertEqual(data["max_k"], 5)
 
     def test_region_payload(self):
-        data = api.region({"preset": "small", "seed": "463"})
-        self.assertEqual(data["stats"]["communities"], 18)
+        data = api.region({"preset": "default", "seed": "463"})
+        self.assertEqual(data["stats"]["communities"], 20)
         self.assertTrue(all("type_label" in k for k in data["clinics"]))
         self.assertIn(data["demo_home"], {c["id"] for c in data["communities"]})
 
@@ -33,18 +33,21 @@ class TestApiFunctions(unittest.TestCase):
         self.assertEqual([step["node"] for step in data["trace"]], ["H", "A", "X", "B", "Y"])
 
     def test_plan_default(self):
-        data = api.plan_view({"preset": "default", "seed": "463", "k": "3",
-                              "method": "greedy_kcenter", "threshold": "30"})
-        self.assertEqual(len(data["sites"]), 3)
-        self.assertLessEqual(data["after"]["max_minutes"], data["before"]["max_minutes"])
+        data = api.plan_view({"preset": "default", "seed": "463", "k": "3", "threshold": "30"})
+        for method in ("greedy", "optimal"):
+            self.assertEqual(len(data[method]["sites"]), 3)
+            self.assertLessEqual(data[method]["metrics"]["max_minutes"], data["before"]["max_minutes"])
+        self.assertLessEqual(data["optimal"]["metrics"]["max_minutes"],
+                             data["greedy"]["metrics"]["max_minutes"])
+        self.assertEqual(data["optimal"]["evaluated"], 1140)          # C(20, 3)
 
     def test_bad_parameters_raise_api_error(self):
         with self.assertRaises(api.ApiError):
             api.recommend_view({"preset": "default", "insurance": "platinum"})
         with self.assertRaises(api.ApiError):
             api.plan_view({"preset": "default", "k": "-1"})
-        with self.assertRaises(api.ApiError):          # brute force on 120 towns is refused
-            api.plan_view({"preset": "default", "k": "4", "method": "bruteforce_kcenter"})
+        with self.assertRaises(api.ApiError):          # at most 5 new clinics
+            api.plan_view({"preset": "default", "k": "6"})
 
     def test_verify_all_checks_pass(self):
         data = api.verify({})

@@ -12,34 +12,24 @@ d(c, F) is the shortest-path travel time from client c to its nearest
 facility in F. Shortest-path distances form a metric: they are
 symmetric and obey the triangle inequality.
 
-Objectives
-----------
-k-center  minimise   max_c d(c, F)                (equity: the worst-off town)
-k-median  minimise   sum_c pop(c) * d(c, F)       (efficiency: average person)
-
-Both problems are NP-hard, so we implement:
+Objective (k-center)
+--------------------
+Choose k sites S to minimise  max_c d(c, existing + S),  the trip of the
+worst-off town. The problem is NP-hard, so we implement:
 
 * ``greedy_k_center``      farthest-first traversal, a 2-approximation
-* ``greedy_k_median``      add the site with the largest drop in weighted cost
-* ``brute_force_k_center`` exact optimum by trying all C(n, k) site sets
-                           (small instances only)
-* ``random_placement``     sanity baseline
+* ``brute_force_k_center`` the exact optimum, by trying all C(n, k) site sets
+                           (fine for the project's regions of at most 20 towns)
 """
 from __future__ import annotations
 
 import itertools
 import math
-import random
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence
 
 from algorithms.graph import Graph, Node
 from algorithms.shortest_paths import INF, dijkstra, multi_source_dijkstra
-
-# Unreachable clients count as this many minutes in weighted sums, so
-# arithmetic never mixes inf with finite numbers.
-_UNREACHABLE_PENALTY = 1e9
-
 
 @dataclass
 class PlacementResult:
@@ -78,10 +68,6 @@ def _farthest(clients: Sequence[Node], distance: Mapping[Node, float]) -> Node:
         if distance[c] > distance[best]:
             best = c
     return best
-
-
-def _finite(x: float) -> float:
-    return _UNREACHABLE_PENALTY if x == INF else x
 
 
 # --------------------------------------------------------------- greedy k-center
@@ -137,74 +123,6 @@ def greedy_k_center(graph: Graph, clients: Sequence[Node],
     return PlacementResult("greedy_kcenter", sites, distance, _radius(distance), steps)
 
 
-# --------------------------------------------------------------- greedy k-median
-def greedy_k_median(graph: Graph, clients: Sequence[Node], weights: Mapping[Node, float],
-                    existing: Iterable[Node], k: int) -> PlacementResult:
-    """Greedy for the population-weighted k-median objective.
-
-    Repeat k times: try every unused candidate site s, compute the total
-    weighted travel time if s were opened, and open the s with the smallest
-    total. Stop early when no site improves the total.
-
-    This targets the *average* resident rather than the worst-off town, so
-    it tends to put clinics in dense areas. The project uses it as a
-    contrasting objective to k-center.
-
-    Time: n Dijkstra runs to build the client-to-client distance table,
-          O(n (V + E) log V), plus O(k n^2) for the greedy rounds.
-    """
-    if k < 0:
-        raise ValueError("k must be non-negative")
-    clients = list(clients)
-    n = len(clients)
-    if n == 0:
-        return PlacementResult("greedy_kmedian", [], {}, 0.0)
-
-    base = facility_distances(graph, clients, existing)
-    current = [base[c] for c in clients]
-    w = [float(weights.get(c, 1.0)) for c in clients]
-    total_weight = sum(w) or 1.0
-
-    rows = []                                   # rows[i][j] = d(client_i, client_j)
-    for s in clients:
-        dist_s, _ = dijkstra(graph, s)
-        rows.append([dist_s[c] for c in clients])
-
-    def weighted_total(dist_list: List[float]) -> float:
-        return sum(w[j] * _finite(dist_list[j]) for j in range(n))
-
-    best_total = weighted_total(current)
-    chosen: List[int] = []
-    chosen_set = set()
-    steps: List[dict] = []
-
-    for step in range(1, k + 1):
-        best_i: Optional[int] = None
-        for i in range(n):
-            if i in chosen_set:
-                continue
-            row = rows[i]
-            total = 0.0
-            for j in range(n):
-                dj = row[j] if row[j] < current[j] else current[j]
-                total += w[j] * _finite(dj)
-            if total < best_total - 1e-9:
-                best_total, best_i = total, i
-        if best_i is None:                     # no site lowers the total
-            break
-        chosen.append(best_i)
-        chosen_set.add(best_i)
-        row = rows[best_i]
-        current = [row[j] if row[j] < current[j] else current[j] for j in range(n)]
-        steps.append({"step": step, "site": clients[best_i],
-                      "weighted_avg_after": best_total / total_weight,
-                      "radius_after": max(current)})
-
-    distance = dict(zip(clients, current))
-    return PlacementResult("greedy_kmedian", [clients[i] for i in chosen],
-                           distance, _radius(distance), steps)
-
-
 # ----------------------------------------------------------- brute-force k-center
 def brute_force_k_center(graph: Graph, clients: Sequence[Node], existing: Iterable[Node],
                          k: int, max_combinations: int = 500_000,
@@ -217,8 +135,8 @@ def brute_force_k_center(graph: Graph, clients: Sequence[Node], existing: Iterab
     reaches the best radius found so far.
 
     Time: O(n (V + E) log V) to build the distance table, plus
-          O(C(n, k) * n * k) for the search. Exponential in k, so it is only
-          for small inputs, where it measures greedy's real approximation ratio.
+          O(C(n, k) * n * k) for the search. Exponential in k; with at most 20
+          towns and k <= 5 that is at most C(20, 5) = 15,504 sets.
 
     Args:
         max_combinations: safety limit. A ValueError is raised instead of
@@ -274,19 +192,3 @@ def brute_force_k_center(graph: Graph, clients: Sequence[Node], existing: Iterab
     distance = facility_distances(graph, clients, existing + sites)
     return PlacementResult("bruteforce_kcenter", sites, distance, _radius(distance),
                            steps, evaluated)
-
-
-# --------------------------------------------------------------- random baseline
-def random_placement(graph: Graph, clients: Sequence[Node], existing: Iterable[Node],
-                     k: int, rng: Optional[random.Random] = None) -> PlacementResult:
-    """Open k clinics in uniformly random communities (baseline).
-
-    Time: O(k) to sample plus one multi-source Dijkstra, O((V + E) log V).
-    """
-    if k < 0:
-        raise ValueError("k must be non-negative")
-    rng = rng or random.Random(0)
-    clients = list(clients)
-    sites = rng.sample(clients, min(k, len(clients)))
-    distance = facility_distances(graph, clients, list(existing) + sites)
-    return PlacementResult("random", sites, distance, _radius(distance))

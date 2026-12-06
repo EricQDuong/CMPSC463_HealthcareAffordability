@@ -49,6 +49,9 @@ body {
 }
 
 .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 34px;
   font-weight: 800;
@@ -56,6 +59,7 @@ body {
   line-height: 1;
 }
 
+.logo { width: 26px; height: 33px; flex: none; }
 .tagline { margin: 6px 0 0; color: var(--ink-2); }
 
 .region-picker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
@@ -196,6 +200,23 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 
 .panel-title { font-size: 16px; font-weight: 800; margin: 22px 0 8px; }
 
+/* greedy against the brute-force optimum */
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 12px 14px 10px;
+}
+.versus:empty { display: none; }
+.versus-side p { margin: 0; }
+.versus-name { font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.versus-value { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.versus-note { font-size: 12.5px; color: var(--ink-2); }
+.versus-verdict { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 600; }
+.optimal-list p { margin: 0 0 4px; font-size: 14px; }
+
 /* ------------------------------------------------------------------ tables */
 .table-wrap { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -245,9 +266,15 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 .site-list li span { display: block; color: var(--ink-2); font-size: 13px; }
 
 /* ---------------------------------------------------------------------- map */
-.map-pane { position: relative; background: var(--paper); min-height: 420px; overflow: hidden; }
+.map-pane { position: relative; background: #e6efdf; min-height: 420px; overflow: hidden; }
 .map { width: 100%; height: 100%; display: block; }
+.map { touch-action: pan-y; }
+.map:focus-visible { outline-offset: -4px; }
+.map.pannable { cursor: grab; }
+.map.dragging, .map.dragging .community { cursor: grabbing; }
 .map .community { cursor: pointer; }
+.map .community:hover { filter: drop-shadow(0 0 3px rgba(11, 107, 72, 0.55)); }
+.legend-icon { flex: none; overflow: visible; }
 .map-legend {
   position: absolute;
   left: 16px;
@@ -255,12 +282,12 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--rule);
   border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 12.5px;
-  max-width: calc(100% - 32px);
+  padding: 8px 10px;
+  font-size: 12px;
+  max-width: calc(100% - 88px);   /* room for the zoom buttons on the right */
 }
-.map-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.map-legend li { display: flex; align-items: center; gap: 7px; }
+.map-legend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 3px 14px; }
+.map-legend li { display: flex; align-items: center; gap: 6px; }
 .legend-title { font-weight: 600; margin: 0 0 6px; }
 .legend-ramp { display: flex; gap: 2px; margin-top: 2px; }
 .legend-ramp span { display: grid; gap: 2px; font-size: 11.5px; color: var(--ink-2); text-align: center; min-width: 38px; }
@@ -268,6 +295,62 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 .legend-line { width: 26px; height: 0; border-top: 4px solid var(--sign); border-radius: 2px; }
 .legend-line.dashed { border-top: 2px dashed var(--ink); }
 .map-toolbar { position: absolute; top: 14px; right: 16px; z-index: 2; background: var(--panel); border-radius: 7px; }
+
+/* Zoom buttons: a slim column in the bottom-right corner, like a road atlas's scale bar. */
+.zoom-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 40px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(28, 43, 51, 0.12);
+  overflow: hidden;
+}
+.zoom-controls button {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  font: 700 21px/1 var(--font);
+  cursor: pointer;
+}
+.zoom-controls button:first-child { border-top: 0; }
+.zoom-controls button:hover:not(:disabled) { background: var(--sign-wash); color: var(--sign-dark); }
+.zoom-controls button:disabled { color: #b5c0bc; cursor: default; }
+.zoom-controls button:focus-visible { outline-offset: -3px; }
+.zoom-level {
+  border-top: 1px solid var(--rule);
+  padding: 4px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.zoom-hint {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 1;
+  margin: 0;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 6px;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.map-pane.zoomed .zoom-hint { opacity: 0; }   /* the hint has done its job once the map is zoomed */
 
 .route-draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 0.7s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -333,6 +416,7 @@ details.table-toggle table { margin-top: 6px; }
   .view { grid-template-columns: 1fr; height: auto; }
   .sidebar { border-right: none; border-bottom: 1px solid var(--rule); overflow: visible; }
   .map-pane { height: 70vh; }
+  .zoom-hint { display: none; }
   .region-summary { margin-left: 0; width: 100%; }
 }
 

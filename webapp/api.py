@@ -6,10 +6,10 @@ makes them easy to unit-test (see tests/test_api_server.py).
 
 Endpoints
 ---------
-GET /api/presets      region presets, insurance types, clinic types, planner methods
+GET /api/presets      region presets, insurance types, clinic types, planner settings
 GET /api/region       communities, clinics and roads of one region
 GET /api/recommend    patient view: ranked clinics for one patient
-GET /api/plan         planner view: k new clinic sites, before/after metrics
+GET /api/plan         planner view: k new clinic sites by greedy and by brute force
 GET /api/verify       run both toy examples and compare with hand-computed values
 GET /api/experiments  results of experiments/run_experiments.py (if it has been run)
 """
@@ -25,7 +25,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 from algorithms.facility_location import brute_force_k_center, greedy_k_center
 from algorithms.shortest_paths import dijkstra
 from careaccess.generator import DEFAULT_SEED, PRESETS, build_preset
-from careaccess.planner import METHODS, AccessMetrics, current_access, plan
+from careaccess.planner import MAX_K, METHOD_LABELS, AccessMetrics, MethodResult, current_access, plan
 from careaccess.recommender import ClinicOption, recommend
 from careaccess.region import CLINIC_TYPES, INSURANCE_LABELS, INSURANCE_TYPES, Region
 from careaccess.toy_examples import (TOY_LINE_EXPECTED, TOY_PATIENT_EXPECTED,
@@ -167,7 +167,8 @@ def presets(params: Dict[str, str]) -> dict:
         "insurance_types": list(INSURANCE_TYPES),
         "insurance_labels": INSURANCE_LABELS,
         "clinic_types": CLINIC_TYPES,
-        "methods": METHODS,
+        "methods": METHOD_LABELS,
+        "max_k": MAX_K,
     }
 
 
@@ -224,33 +225,39 @@ def recommend_view(params: Dict[str, str]) -> dict:
     })
 
 
+def _method_dict(m: MethodResult, reg: Region) -> dict:
+    step_by_site = {st["site"]: st for st in m.steps}
+    sites = []
+    for order, site in enumerate(m.sites, start=1):
+        step = step_by_site.get(site, {})
+        far, after = step.get("farthest_distance"), step.get("radius_after")
+        sites.append({"order": order, "id": site, "name": reg.label(site),
+                      "farthest_minutes": None if far is None else round(far, 1),
+                      "radius_after": None if after is None else round(after, 1)})
+    return {
+        "method": m.method, "label": m.label, "sites": sites,
+        "metrics": _metrics_dict(m.metrics, reg),
+        "distance": {c: round(d, 1) for c, d in m.distance.items()},
+        "runtime_ms": round(m.runtime_ms, 3),
+        "evaluated": m.evaluated,
+    }
+
+
 def plan_view(params: Dict[str, str]) -> dict:
     _, _, reg = _region_from_params(params)
-    k = _int(params, "k", 3, 0, 25)
-    method = _choice(params, "method", list(METHODS), "greedy_kcenter")
+    k = _int(params, "k", 3, 0, MAX_K)
     threshold = _float(params, "threshold", 30.0, 1.0, 600.0)
     try:
-        result = plan(reg, k, method, threshold, seed=_int(params, "random_seed", 0, 0, 10**9))
-    except ValueError as exc:                 # e.g. brute force too large
+        result = plan(reg, k, threshold)
+    except ValueError as exc:
         raise ApiError(str(exc)) from None
-
-    step_by_site = {s["site"]: s for s in result.steps}
-    sites = []
-    for order, site in enumerate(result.sites, start=1):
-        step = step_by_site.get(site, {})
-        sites.append({"order": order, "id": site, "name": reg.label(site),
-                      "farthest_minutes": step.get("farthest_distance"),
-                      "radius_after": step.get("radius_after"),
-                      "weighted_avg_after": step.get("weighted_avg_after")})
     return json_safe({
-        "method": method, "method_label": result.method_label, "k": k, "threshold": threshold,
-        "sites": sites,
+        "k": k, "threshold": threshold,
         "before": _metrics_dict(result.before, reg),
-        "after": _metrics_dict(result.after, reg),
         "distance_before": {c: round(d, 1) for c, d in result.distance_before.items()},
-        "distance_after": {c: round(d, 1) for c, d in result.distance_after.items()},
-        "runtime_ms": round(result.runtime_ms, 3),
-        "evaluated": result.evaluated,
+        "greedy": _method_dict(result.greedy, reg),
+        "optimal": _method_dict(result.optimal, reg),
+        "ratio": round(result.ratio, 3),
         "notes": result.notes,
     })
 

@@ -12,7 +12,12 @@
 <body>
   <header class="masthead">
     <div class="brand">
-      <h1 class="wordmark">CareAccess</h1>
+      <h1 class="wordmark">
+        <svg class="logo" viewBox="0 0 32 40" aria-hidden="true">
+          <path d="M16 39 C9 29 3 23 3 15 A13 13 0 1 1 29 15 C29 23 23 29 16 39 Z" fill="#0b6b48"/>
+          <rect x="13.2" y="7" width="5.6" height="16" rx="1" fill="#fff"/>
+          <rect x="8" y="12.2" width="16" height="5.6" rx="1" fill="#fff"/>
+        </svg>CareAccess</h1>
       <p class="tagline">Find affordable care and decide where new clinics should go.</p>
     </div>
     <form class="region-picker" id="region-form" aria-label="Choose a region">
@@ -93,35 +98,39 @@
         <form id="planner-form" class="controls">
           <label class="field">New clinics to open
             <span class="field-value" id="k-out"></span>
-            <input id="k-input" type="range" min="0" max="10" step="1" value="5">
-          </label>
-          <label class="field">Method
-            <select id="method-select"></select>
+            <input id="k-input" type="range" min="0" max="5" step="1" value="3">
           </label>
           <label class="field">Good access means a trip of at most
             <span class="field-value" id="threshold-out"></span>
             <input id="threshold-input" type="range" min="10" max="90" step="5" value="30">
           </label>
           <button type="submit" class="button button-primary" id="plan-button">Place clinics</button>
+          <p class="hint">Greedy k-center picks the town farthest from care, again and again. Brute force tries every possible set of towns to find the best answer, so you can see how close greedy gets.</p>
         </form>
 
         <div class="alert" id="planner-error" role="alert" hidden></div>
 
+        <div class="versus" id="versus" aria-live="polite"></div>
+
         <h2 class="panel-title">Access now and with the new clinics</h2>
         <table class="data-table metrics-table" id="metrics-table">
-          <thead><tr><th>Measure</th><th class="num">Now</th><th class="num">After</th></tr></thead>
+          <thead><tr><th>Measure</th><th class="num">Now</th><th class="num">Greedy</th><th class="num">Best</th></tr></thead>
           <tbody></tbody>
         </table>
 
-        <h2 class="panel-title">Where to open them, in the order chosen</h2>
+        <h2 class="panel-title">Greedy's picks, in the order chosen</h2>
         <ol class="site-list" id="site-list"></ol>
+
+        <h2 class="panel-title">Best possible picks (brute force)</h2>
+        <div id="optimal-list" class="optimal-list"></div>
         <p class="hint" id="planner-notes"></p>
       </aside>
       <div class="map-pane">
         <div class="map-toolbar">
           <div class="segmented compact" id="planner-view-toggle" role="group" aria-label="Show travel times">
             <button type="button" data-view="before">Now</button>
-            <button type="button" data-view="after" aria-pressed="true">With new clinics</button>
+            <button type="button" data-view="greedy" aria-pressed="true">Greedy plan</button>
+            <button type="button" data-view="optimal">Best plan</button>
           </div>
         </div>
         <svg class="map" id="planner-map" role="img" aria-label="Map shaded by travel time to the nearest clinic"></svg>

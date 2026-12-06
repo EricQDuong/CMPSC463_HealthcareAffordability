@@ -2,7 +2,7 @@
 
 Style rules: thin marks, hairline solid grid, one y-axis per chart, a legend
 whenever there are two or more series, and the same color for the same method
-in every chart (greedy k-center blue, greedy k-median orange, random aqua).
+in every chart (greedy k-center blue, brute-force optimum orange).
 """
 from __future__ import annotations
 
@@ -19,9 +19,8 @@ INK_2 = "#666666"
 GRID = "#e7e7e7"
 AXIS = "#c2c2c2"
 NEUTRAL = "#9a9a9a"
-SERIES = {"kcenter": "#257de0", "kmedian": "#f47230", "random": "#00b894",
-          "urban": "#257de0", "rural": "#f47230", "single": "#257de0",
-          "floyd": "#f47230", "dijkstra": "#257de0", "brute": "#f47230", "greedy": "#257de0"}
+SERIES = {"greedy": "#257de0", "optimal": "#f47230", "urban": "#257de0", "rural": "#f47230",
+          "single": "#257de0", "brute": "#f47230"}
 
 plt.rcParams.update({
     "font.family": "sans-serif", "font.size": 10, "text.color": INK,
@@ -99,12 +98,10 @@ def fig_b_curve(summary: dict, out: Path) -> Path:
     rows = summary["sim_b"]["k_curve"]
     ks = [x["k"] for x in rows]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
-    series = (("kcenter", "Greedy k-center"), ("kmedian", "Greedy k-median"),
-              ("random", "Random (mean)"))
-    for key, label in series:
+    for key, label in (("greedy", "Greedy k-center"), ("optimal", "Brute-force optimum")):
         _line(axes[0], ks, [x[f"{key}_max"] for x in rows], SERIES[key], label)
         _line(axes[1], ks, [x[f"{key}_within"] for x in rows], SERIES[key], label)
-    axes[0].set_title("Worst-off community: minutes to nearest clinic")
+    axes[0].set_title("Worst-off town: minutes to nearest clinic")
     axes[0].set_ylabel("minutes")
     axes[1].set_title(f"Residents within {summary['settings']['threshold']:.0f} min of a clinic")
     axes[1].set_ylabel("% of residents")
@@ -112,7 +109,7 @@ def fig_b_curve(summary: dict, out: Path) -> Path:
         ax.set_xlabel("new clinics opened (k)")
         ax.set_xticks(ks)
     axes[0].set_ylim(bottom=0)
-    axes[1].legend(loc="lower right")
+    axes[0].legend(loc="upper right")
     fig.tight_layout()
     path = out / "fig_b_k_curve.png"
     fig.savefig(path)
@@ -128,50 +125,12 @@ def fig_b_ratios(summary: dict, out: Path) -> Path:
     for bar in b:
         if bar.get_height() > 0:
             _bar_labels(ax, [bar], lambda v: f"{v:.0f}")
-    ax.set_title("Greedy k-center radius / optimal radius (brute force)")
+    ax.set_title("Greedy k-center worst trip / optimal worst trip (brute force)")
     ax.set_xlabel("approximation ratio (the guarantee is at most 2.0)")
     ax.set_ylabel("instances")
     ax.tick_params(axis="x", length=0, labelsize=8)
     ax.grid(axis="x", visible=False)
     path = out / "fig_b_ratios.png"
-    fig.savefig(path)
-    plt.close(fig)
-    return path
-
-
-def fig_c_dijkstra(summary: dict, out: Path) -> Path:
-    rows = summary["sim_c"]["dijkstra"]
-    xs = [x["vertices"] + x["edges"] for x in rows]
-    ys = [x["dijkstra_ms"] for x in rows]
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    _line(ax, xs, ys, SERIES["dijkstra"], "Dijkstra")
-    for x, y, row in zip(xs, ys, rows):
-        if row is rows[-1] or row is rows[0]:
-            ax.annotate(f"{y:.2f} ms", (x, y), xytext=(-4, 8), textcoords="offset points",
-                        ha="right", fontsize=9, color=INK)
-    ax.set_title("Dijkstra: time per run grows almost linearly with V + E")
-    ax.set_xlabel("graph size V + E")
-    ax.set_ylabel("milliseconds per run")
-    ax.set_ylim(bottom=0)
-    path = out / "fig_c_dijkstra.png"
-    fig.savefig(path)
-    plt.close(fig)
-    return path
-
-
-def fig_c_allpairs(summary: dict, out: Path) -> Path:
-    rows = summary["sim_c"]["allpairs"]
-    xs = [x["vertices"] for x in rows]
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    _line(ax, xs, [x["floyd_warshall_ms"] for x in rows], SERIES["floyd"], "Floyd-Warshall, O(V^3)")
-    _line(ax, xs, [x["repeated_dijkstra_ms"] for x in rows], SERIES["dijkstra"],
-          "Dijkstra from every vertex, O(V (V+E) log V)")
-    ax.set_yscale("log")
-    ax.set_title("All-pairs travel times on sparse road networks")
-    ax.set_xlabel("vertices V")
-    ax.set_ylabel("milliseconds (log scale)")
-    ax.legend(loc="upper left")
-    path = out / "fig_c_allpairs.png"
     fig.savefig(path)
     plt.close(fig)
     return path
@@ -185,7 +144,7 @@ def fig_c_bruteforce(summary: dict, out: Path) -> Path:
     _line(ax, ks, [x["greedy_ms"] for x in rows], SERIES["greedy"], "Greedy, O(k (V+E) log V)")
     ax.set_yscale("log")
     ax.set_xticks(ks)
-    ax.set_title(f"Exact vs greedy placement on {rows[0]['towns']} towns")
+    ax.set_title(f"Brute force vs greedy on {rows[0]['towns']} towns")
     ax.set_xlabel("new clinics (k)")
     ax.set_ylabel("milliseconds (log scale)")
     ax.legend(loc="upper left")
@@ -197,8 +156,9 @@ def fig_c_bruteforce(summary: dict, out: Path) -> Path:
 
 def fig_d_before_after(summary: dict, out: Path) -> Path:
     rows = summary["sim_d"]
-    labels = ["Current", "+5 k-center", "+5 k-median"]
-    colors = [NEUTRAL, SERIES["kcenter"], SERIES["kmedian"]]
+    k = summary["settings"]["new_clinics"]
+    labels = ["Current", f"+{k} greedy", f"+{k} optimal"]
+    colors = [NEUTRAL, SERIES["greedy"], SERIES["optimal"]]
     panels = (("worst_minutes", "Worst-off community (min)", lambda v: f"{v:.0f}"),
               ("avg_minutes", "Average resident (min)", lambda v: f"{v:.1f}"),
               ("rural_mean_cost", "Rural patient's best total ($)", lambda v: f"${v:.0f}"))
@@ -219,6 +179,6 @@ def fig_d_before_after(summary: dict, out: Path) -> Path:
 
 def make_all(summary: dict, out_dir: Path) -> List[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    makers = (fig_a_groups, fig_a_sensitivity, fig_b_curve, fig_b_ratios, fig_c_dijkstra,
-              fig_c_allpairs, fig_c_bruteforce, fig_d_before_after)
+    makers = (fig_a_groups, fig_a_sensitivity, fig_b_curve, fig_b_ratios, fig_c_bruteforce,
+              fig_d_before_after)
     return [make(summary, out_dir) for make in makers]

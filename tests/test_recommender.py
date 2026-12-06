@@ -75,7 +75,7 @@ class TestRecommendationProperties(unittest.TestCase):
         cls.region = build_preset("default", 463)
 
     def test_ranking_is_sorted_and_recommended_is_cheapest(self):
-        for home in self.region.community_ids[::7]:
+        for home in self.region.community_ids:
             for insurance in INSURANCE_TYPES:
                 rec = recommend(self.region, home, insurance, 0.5)
                 totals = [o.total_cost for o in rec.options]

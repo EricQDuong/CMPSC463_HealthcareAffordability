@@ -5,7 +5,7 @@
  * The page talks to the Python server through four JSON endpoints:
  *   /api/region     the map (communities, clinics, roads)
  *   /api/recommend  "Find care": Dijkstra + fee model + QuickSort ranking
- *   /api/plan       "Plan new clinics": greedy k-center, k-median, brute force, random
+ *   /api/plan       "Plan new clinics": greedy k-center and brute-force k-center
  *   /api/verify     toy examples checked against hand-computed answers
  *   /api/experiments  simulation results for the Experiments tab
  * Every number shown is computed by the Python algorithms; this file only draws.
@@ -33,7 +33,7 @@ const RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", 
 const RAMP_BREAKS = [10, 20, 30, 45, 60, 90];          // minutes; the last bin is "over 90"
 
 // Same color for the same method in every chart.
-const METHOD_COLOR = { kcenter: "#257de0", kmedian: "#f47230", random: "#00b894" };
+const METHOD_COLOR = { greedy: "#257de0", optimal: "#f47230" };
 const NEUTRAL = "#9a9a9a";
 
 const INSURANCE_SHORT = { private: "Private", medicaid: "Medicaid", medicare: "Medicare", uninsured: "Uninsured" };
@@ -46,7 +46,9 @@ const state = {
   maxPop: 1,
   tab: "patient",
   patient: { result: null, selected: null, requestId: 0, stale: true },
-  planner: { result: null, view: "after", requestId: 0, stale: true },
+  planner: { result: null, view: "greedy", requestId: 0, stale: true },
+  views: { "patient-map": newView(), "planner-map": newView() },   // zoom and pan of each picture map
+  zoom: {},                                                         // their zoom controls
   experiments: null,
   verify: null,
 };
@@ -174,6 +176,10 @@ async function init() {
   buildRegionPicker();
   buildPatientControls();
   buildPlannerControls();
+  state.zoom = {
+    patient: setupMapZoom($("patient-map"), () => { if (state.region) drawPatientMap(); }),
+    planner: setupMapZoom($("planner-map"), () => { if (state.planner.result) drawPlannerMap(); }),
+  };
   document.querySelectorAll('[role="tab"]').forEach((tab) => {
     tab.addEventListener("click", () => selectTab(tab.dataset.tab));
   });
@@ -255,6 +261,8 @@ async function loadRegion() {
       `${region.stats.roads} road segments, ${fmtInt(region.stats.population)} residents`;
     populateHomeSelect();
     configurePlanner();
+    for (const view of Object.values(state.views)) resetView(view);      // a new region starts at the whole map
+    Object.values(state.zoom).forEach((z) => z.sync());
     state.patient.stale = true;
     state.planner.stale = true;
     state.patient.result = null;
@@ -398,7 +406,7 @@ function renderPatient() {
     const choose = () => {
       state.patient.selected = o.clinic_id;
       tbody.querySelectorAll("tr").forEach((tr) => tr.classList.toggle("is-selected", tr.dataset.clinic === o.clinic_id));
-      drawPatientMap();
+      drawPatientMap({ animate: true });
     };
     row.addEventListener("click", choose);
     row.addEventListener("keydown", (evt) => { if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); choose(); } });
@@ -411,43 +419,65 @@ function renderPatient() {
   $("patient-runtime").textContent =
     `Computed in ${r.runtime_ms.toFixed(2)} ms: Dijkstra over ${state.region.stats.vertices} vertices and ` +
     `${state.region.stats.roads} roads, then QuickSort of ${r.options.length} clinics by total cost.`;
-  drawPatientMap();
+  drawPatientMap({ animate: true });
 }
 
 /* ====================================================================== maps */
-function prepareMap(svg, region, padFraction = 0.05) {
+// Graph-style drawing helpers. The Verify algorithms tab uses these, so its toy
+// examples look exactly like the hand-drawn graphs in the report.
+function prepareMap(svg, region, padFraction = 0.05, bottomPx = 0, topPx = 0, view = null) {
   clear(svg);
   const b = region.bounds;
   const width = Math.max(b.max_x - b.min_x, 1);
   const height = Math.max(b.max_y - b.min_y, 1);
   const span = Math.max(width, height);
   const pad = span * padFraction + 3;
-  svg.setAttribute("viewBox", `${b.min_x - pad} ${b.min_y - pad} ${width + 2 * pad} ${height + 2 * pad}`);
-  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const unit = span / 100;
-  // px = map units per screen pixel, so labels and markers keep a readable size.
+  // px = map units per screen pixel, so labels and icons keep a readable size.
+  // bottomPx keeps a strip of that many screen pixels free for the legend.
   const rect = svg.getBoundingClientRect();
   const vbW = width + 2 * pad;
   const vbH = height + 2 * pad;
-  const scale = rect.width > 0 && rect.height > 0 ? Math.min(rect.width / vbW, rect.height / vbH) : 8 / unit;
-  const px = 1 / scale;
+  const sized = rect.width > 0 && rect.height > bottomPx + topPx;
+  const scale = sized ? Math.min(rect.width / vbW, (rect.height - bottomPx - topPx) / vbH) : 8 / unit;
+  let px = 1 / scale;
+  // The whole-map view fills the pane, with the region centred in it.
+  const fullW = sized ? rect.width * px : vbW;
+  const fullH = sized ? rect.height * px : vbH + (bottomPx + topPx) * px;
+  const base = {
+    x: b.min_x - pad - (fullW - vbW) / 2,
+    y: b.min_y - pad - topPx * px - (fullH - vbH - (bottomPx + topPx) * px) / 2,
+    w: fullW,
+    h: fullH,
+  };
+  const basePx = px;
+  let vb = base;
+  if (view && sized) {
+    // Zoomed in: show a smaller window of the same map. Icons and labels are
+    // drawn in px units, so they grow only a little (ZOOM_GROWTH) as you zoom.
+    view.base = base;
+    clampView(view);
+    vb = viewWindow(view);
+    px = basePx / Math.pow(view.zoom, 1 - ZOOM_GROWTH);
+  }
+  svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const layers = {};
   for (const name of ["roads", "routes", "communities", "clinics", "marks", "labels"]) {
     layers[name] = s("g", { class: name });
     svg.append(layers[name]);
   }
-  return { svg, region, unit, px, layers };
-}
-
-function radiusFor(population, unit) {
-  return (0.55 + 1.15 * Math.sqrt(population / state.maxPop)) * unit;
+  const pos = new Map();
+  region.communities.forEach((c) => pos.set(c.id, { x: c.x, y: c.y }));
+  region.clinics.forEach((k) => pos.set(k.id, { x: k.x, y: k.y }));
+  return { svg, region, unit, px, basePx, base, layers, pos, animate: false };
 }
 
 function drawRoads(ctx, { labels = false } = {}) {
   const { unit, layers } = ctx;
   for (const road of ctx.region.roads) {
-    const a = state.nodes.get(road.u);
-    const b = state.nodes.get(road.v);
+    const a = ctx.pos.get(road.u);
+    const b = ctx.pos.get(road.v);
     layers.roads.append(s("line", {
       x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: ROAD, "stroke-width": 0.45 * unit, "stroke-linecap": "round",
     }));
@@ -460,7 +490,7 @@ function drawRoads(ctx, { labels = false } = {}) {
 
 function drawRoute(ctx, path, kind) {
   if (!path || path.length < 2) return;
-  const points = path.map((id) => state.nodes.get(id)).map((n) => `${n.x},${n.y}`).join(" ");
+  const points = path.map((id) => ctx.pos.get(id)).map((n) => `${n.x},${n.y}`).join(" ");
   const { unit, layers } = ctx;
   const attrs = kind === "chosen"
     ? { stroke: SIGN_GREEN, "stroke-width": 1.35 * unit }
@@ -515,69 +545,655 @@ function clinicTooltip(clinic) {
   return `<strong>${esc(clinic.name)}</strong><span class="muted">${esc(clinic.type_label)}</span><br>${fees}`;
 }
 
-function drawClinics(ctx, { scale = 1, highlight = [] } = {}) {
-  for (const clinic of ctx.region.clinics) {
-    const marker = clinicMarker(clinic, ctx, highlight.includes(clinic.id) ? scale * 1.3 : scale);
-    attachTooltip(marker, () => clinicTooltip(clinic));
-    ctx.layers.clinics.append(marker);
+/* ============================================================== picture map */
+// The Find care and Plan new clinics maps are drawn as a small illustrated
+// map: land, a river, fields and trees as scenery; roads; houses for towns;
+// clinic buildings marked with their type letter. Scenery is decoration only:
+// travel times come from the road network, never from the picture.
+const SCENE = {
+  land: "#e6efdf", field1: "#dbe8cd", field2: "#ece6cc", water: "#b6d7ea", waterEdge: "#9cc5dd",
+  roadEdge: "#b0bab5", road: "#fdfcf8", tree: "#93c08d", treeDark: "#6fa66c", trunk: "#8b6b4e",
+  wall: "#fffaf0", roof: "#a4634a", outline: "#4b5960", cityA: "#9eb0bf", cityB: "#c2ced6", window: "#fff3bf",
+};
+const SLOT_ANGLES = [-38, -142, 38, 142];   // where clinic icons sit around their town, in degrees
+const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function mulberry32(seed) {                // small seeded random generator, so scenery is stable
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function segmentDistance(x, y, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
+  return Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy));
+}
+
+function bezierPoints(p, n) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const u = 1 - t;
+    out.push([
+      u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0],
+      u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1],
+    ]);
+  }
+  return out;
+}
+
+function prepareScene(svg, region, { animate = false } = {}) {
+  const view = state.views[svg.id] || null;
+  const ctx = prepareMap(svg, region, 0.06, region.is_toy ? 0 : 100, region.is_toy ? 0 : 44, view);
+  ctx.animate = animate && !REDUCED_MOTION;
+  const vb = ctx.base;
+
+  // Scenery is drawn for the whole-map view and kept while zooming, so the
+  // trees and the river stay put and grow with the map like a real zoom.
+  const key = `${region.preset}|${region.seed}|${vb.x.toFixed(3)}|${vb.y.toFixed(3)}|${vb.w.toFixed(3)}|${vb.h.toFixed(3)}`;
+  if (view && view.scene && view.scene.key === key) {
+    ctx.layers.scene = view.scene.node;
+  } else {
+    ctx.layers.scene = s("g", { class: "scene", "aria-hidden": "true" });
+    ctx.layers.scene.append(s("rect", {
+      x: vb.x - vb.w, y: vb.y - vb.h, width: vb.w * 3, height: vb.h * 3, fill: SCENE.land,
+    }));
+    if (!region.is_toy) {
+      const whole = { ...ctx, px: ctx.basePx, vb, slots: new Map(), pos: new Map(ctx.pos) };
+      for (const k of region.clinics) whole.pos.set(k.id, slotPosition(whole, k.host));
+      drawScenery(whole);
+    }
+    if (view) view.scene = { key, node: ctx.layers.scene };
+  }
+  svg.insertBefore(ctx.layers.scene, ctx.layers.roads);
+
+  ctx.slots = new Map();
+  if (!region.is_toy) {
+    // Clinic data sit about a mile from their town, which would overlap the town's
+    // icon, so each clinic is drawn in a fixed slot beside its town.
+    for (const k of region.clinics) ctx.pos.set(k.id, slotPosition(ctx, k.host));
+  }
+  return ctx;
+}
+
+function slotPosition(ctx, townId) {
+  const town = ctx.pos.get(townId);
+  const used = ctx.slots.get(townId) || 0;
+  ctx.slots.set(townId, used + 1);
+  const angle = (SLOT_ANGLES[used % SLOT_ANGLES.length] * Math.PI) / 180;
+  const dist = 31 * ctx.px;
+  return { x: town.x + Math.cos(angle) * dist, y: town.y + Math.sin(angle) * dist };
+}
+
+function drawScenery(ctx) {
+  const { region, vb, px, layers } = ctx;
+  const rng = mulberry32(((region.seed || 7) * 2654435761) >>> 0);
+  const sites = [...ctx.pos.values()];
+  const segments = region.roads.map((r) => [ctx.pos.get(r.u), ctx.pos.get(r.v)]);
+  const nearSite = (x, y, d) => sites.some((p) => Math.hypot(p.x - x, p.y - y) < d);
+  const nearRoad = (x, y, d) => segments.some(([a, b]) => segmentDistance(x, y, a, b) < d);
+
+  // River: try gentle curves across the map and keep the one farthest from every town.
+  let best = null;
+  for (let i = 0; i < 40; i++) {
+    const vertical = rng() < 0.5;
+    const along = (f) => (vertical ? [vb.x + f * vb.w, 0] : [0, vb.y + f * vb.h]);
+    const a = 0.15 + 0.7 * rng();
+    const b = 0.15 + 0.7 * rng();
+    const sway = () => (rng() - 0.5) * 0.6;
+    const pts = vertical
+      ? [[along(a)[0], vb.y - 10 * px], [along(a + sway())[0], vb.y + vb.h / 3],
+        [along(b + sway())[0], vb.y + (2 * vb.h) / 3], [along(b)[0], vb.y + vb.h + 10 * px]]
+      : [[vb.x - 10 * px, along(a)[1]], [vb.x + vb.w / 3, along(a + sway())[1]],
+        [vb.x + (2 * vb.w) / 3, along(b + sway())[1]], [vb.x + vb.w + 10 * px, along(b)[1]]];
+    const samples = bezierPoints(pts, 40);
+    const score = Math.min(...samples.map(([x, y]) => Math.min(...sites.map((p) => Math.hypot(p.x - x, p.y - y)))));
+    if (!best || score > best.score) best = { pts, score, samples };
+  }
+  const d = `M${best.pts[0]} C${best.pts[1]} ${best.pts[2]} ${best.pts[3]}`;
+  layers.scene.append(s("path", { d, fill: "none", stroke: SCENE.waterEdge, "stroke-width": 15 * px, "stroke-linecap": "round" }));
+  layers.scene.append(s("path", { d, fill: "none", stroke: SCENE.water, "stroke-width": 10 * px, "stroke-linecap": "round" }));
+  const river = bezierPoints(best.pts, 80);
+  const nearRiver = (x, y, dd) => river.some(([rx, ry]) => Math.hypot(rx - x, ry - y) < dd);
+  const randomPoint = () => [vb.x + rng() * vb.w, vb.y + rng() * vb.h];
+
+  // Farm fields in open country.
+  let fields = 0;
+  for (let i = 0; i < 300 && fields < 8; i++) {
+    const [x, y] = randomPoint();
+    if (nearSite(x, y, 62 * px) || nearRoad(x, y, 26 * px) || nearRiver(x, y, 34 * px)) continue;
+    const w = (40 + rng() * 34) * px;
+    const hgt = (26 + rng() * 18) * px;
+    const angle = (rng() - 0.5) * 50;
+    const g = s("g", { transform: `rotate(${angle.toFixed(1)} ${x} ${y})` });
+    g.append(s("rect", { x: x - w / 2, y: y - hgt / 2, width: w, height: hgt, rx: 4 * px, fill: rng() < 0.5 ? SCENE.field1 : SCENE.field2 }));
+    for (let r = 1; r < 4; r++) {
+      const yy = y - hgt / 2 + (r * hgt) / 4;
+      g.append(s("line", { x1: x - w / 2 + 4 * px, x2: x + w / 2 - 4 * px, y1: yy, y2: yy, stroke: "#ffffff", "stroke-opacity": 0.45, "stroke-width": 1.2 * px }));
+    }
+    layers.scene.append(g);
+    fields += 1;
+  }
+
+  // Groves of trees.
+  const trees = [];
+  const okForTree = (x, y) => !nearSite(x, y, 34 * px) && !nearRoad(x, y, 11 * px) && !nearRiver(x, y, 13 * px)
+    && !trees.some((t) => Math.hypot(t.x - x, t.y - y) < 11 * px);
+  for (let g = 0, tries = 0; g < 10 && tries < 400; tries++) {
+    const [cx, cy] = randomPoint();
+    if (!okForTree(cx, cy)) continue;
+    g += 1;
+    const count = 5 + Math.floor(rng() * 8);
+    for (let i = 0; i < count * 4 && count > 0; i++) {
+      const x = cx + (rng() - 0.5) * 70 * px;
+      const y = cy + (rng() - 0.5) * 50 * px;
+      if (okForTree(x, y)) trees.push({ x, y, r: (5 + rng() * 2.5) * px, dark: rng() < 0.4 });
+    }
+  }
+  trees.sort((a, b) => a.y - b.y);
+  for (const t of trees) {
+    layers.scene.append(s("rect", { x: t.x - 1.2 * px, y: t.y, width: 2.4 * px, height: 5 * px, fill: SCENE.trunk }));
+    layers.scene.append(s("circle", { cx: t.x, cy: t.y - t.r * 0.35, r: t.r, fill: t.dark ? SCENE.treeDark : SCENE.tree }));
   }
 }
 
-function legendSwatch(type) {
-  const style = CLINIC_STYLE[type];
-  return h("span", { class: "type-dot", style: `background:${style.color};color:${style.ink};margin:0`, "aria-hidden": "true" }, style.letter);
+function drawRoadNetwork(ctx, { labels = false } = {}) {
+  const { px, layers } = ctx;
+  const casing = s("g");
+  const top = s("g");
+  layers.roads.append(casing, top);
+  for (const road of ctx.region.roads) {
+    const a = ctx.pos.get(road.u);
+    const b = ctx.pos.get(road.v);
+    const access = state.nodes.get(road.u).kind === "clinic" || state.nodes.get(road.v).kind === "clinic";
+    const w = access ? 3 : 5;
+    const line = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, "stroke-linecap": "round" };
+    casing.append(s("line", { ...line, stroke: SCENE.roadEdge, "stroke-width": (w + 2.6) * px }));
+    top.append(s("line", { ...line, stroke: SCENE.road, "stroke-width": w * px }));
+    if (labels && road.minutes > 0) {
+      layers.labels.append(label((a.x + b.x) / 2, (a.y + b.y) / 2 + 16 * px, `${road.minutes} min`, ctx,
+        { px: 12, weight: 600, color: INK_2 }));
+    }
+  }
+}
+
+function pictureRoute(ctx, path, kind) {
+  if (!path || path.length < 2) return null;
+  const pts = path.map((id) => ctx.pos.get(id));
+  const points = pts.map((n) => `${n.x},${n.y}`).join(" ");
+  const { px, layers } = ctx;
+  if (kind === "nearest") {
+    layers.routes.append(s("polyline", {
+      points, fill: "none", stroke: INK, "stroke-width": 2.6 * px, "stroke-linecap": "round",
+      "stroke-linejoin": "round", "stroke-dasharray": `${7 * px} ${5 * px}`,
+    }));
+    return null;
+  }
+  const line = s("polyline", {
+    points, fill: "none", stroke: SIGN_GREEN, "stroke-width": 6 * px, "stroke-linecap": "round", "stroke-linejoin": "round",
+  });
+  layers.routes.append(line);
+  if (ctx.animate && line.getTotalLength) {
+    const length = line.getTotalLength();
+    if (length > 0) {
+      line.style.setProperty("--len", length);
+      line.classList.add("route-draw");
+    }
+  }
+  return `M${pts.map((n) => `${n.x},${n.y}`).join(" L")}`;
+}
+
+// Icons are drawn in screen pixels around (0, 0); the group scales them to the map.
+function iconGroup(x, y, px, scale = 1) {
+  return s("g", { transform: `translate(${x} ${y}) scale(${px * scale})` });
+}
+
+function drawHouse(g, roof) {
+  g.append(s("rect", { x: -8, y: -6, width: 16, height: 12, fill: SCENE.wall, stroke: SCENE.outline, "stroke-width": 1.2 }));
+  g.append(s("polygon", { points: "-10.5,-5.5 0,-15 10.5,-5.5", fill: roof, stroke: SCENE.outline, "stroke-width": 1.2, "stroke-linejoin": "round" }));
+  g.append(s("rect", { x: -2.2, y: -0.5, width: 4.4, height: 6.5, fill: SCENE.outline }));
+  g.append(s("rect", { x: 3, y: -3.5, width: 3.2, height: 3, fill: SCENE.window, stroke: SCENE.outline, "stroke-width": 0.6 }));
+}
+
+function drawCity(g) {
+  const blocks = [[-14, -12, 9, 18, SCENE.cityA], [-5, -21, 10, 27, SCENE.cityB], [5, -9, 9, 15, SCENE.cityA]];
+  for (const [x, y, w, hgt, fill] of blocks) {
+    g.append(s("rect", { x, y, width: w, height: hgt, fill, stroke: SCENE.outline, "stroke-width": 1.1 }));
+    for (let wy = y + 3; wy < y + hgt - 4; wy += 5) {
+      for (let wx = x + 2; wx < x + w - 2; wx += 3.6) {
+        g.append(s("rect", { x: wx, y: wy, width: 1.8, height: 2.4, fill: SCENE.window }));
+      }
+    }
+  }
+}
+
+function townIcon(c, ctx, { home = false, tint = null } = {}) {
+  const p = ctx.pos.get(c.id);
+  const g = iconGroup(p.x, p.y, ctx.px);
+  if (tint) g.append(s("circle", { cx: 0, cy: -3, r: 19, fill: tint, stroke: "#ffffff", "stroke-width": 2 }));
+  if (c.area === "urban" && !home) drawCity(g);
+  else drawHouse(g, home ? SIGN_GREEN : SCENE.roof);
+  if (home) {                                    // map pin above the patient's home
+    g.append(s("path", { d: "M0,-17 C-6,-24 -8,-28 -8,-32 A8,8 0 1 1 8,-32 C8,-28 6,-24 0,-17 Z", fill: SIGN_GREEN, stroke: "#ffffff", "stroke-width": 1.6 }));
+    g.append(s("circle", { cx: 0, cy: -32, r: 3.2, fill: "#ffffff" }));
+  }
+  return g;
+}
+
+function clinicIcon(clinic, ctx, { scale = 1, color = null, badge = null, ink = null } = {}) {
+  const style = CLINIC_STYLE[clinic.type] || { color: INK, letter: "?", ink: "#fff" };
+  const fill = color || style.color;
+  const p = ctx.pos.get(clinic.id) || { x: clinic.x, y: clinic.y };
+  const g = iconGroup(p.x, p.y, ctx.px, scale);
+  g.append(s("rect", { x: -12, y: -11, width: 24, height: 19, fill: "#ffffff", stroke: SCENE.outline, "stroke-width": 1.2 }));
+  g.append(s("polygon", { points: "-14,-10.5 0,-20 14,-10.5", fill, stroke: SCENE.outline, "stroke-width": 1.2, "stroke-linejoin": "round" }));
+  g.append(s("rect", { x: -2, y: -8.5, width: 4, height: 10, fill }));
+  g.append(s("rect", { x: -5, y: -5.5, width: 10, height: 4, fill }));
+  g.append(s("rect", { x: -2.6, y: 3, width: 5.2, height: 5, fill: SCENE.outline }));
+  g.append(s("circle", { cx: 12, cy: -16, r: 7.5, fill, stroke: "#ffffff", "stroke-width": 1.8 }));
+  const t = s("text", { x: 12, y: -15.6, "font-size": 9.5, "font-weight": 800, fill: ink || style.ink, "text-anchor": "middle", "dominant-baseline": "central" });
+  t.textContent = badge || style.letter;
+  g.append(t);
+  return g;
+}
+
+function miniIcon(draw, viewBox = "-16 -24 32 34") {
+  const svg = s("svg", { width: 22, height: 22, viewBox, "aria-hidden": "true", class: "legend-icon" });
+  draw(svg);
+  return svg;
+}
+
+function legendClinic(type) {
+  return miniIcon((svg) => svg.append(clinicIcon({ id: "legend", type, x: 0, y: 0 }, { px: 1, pos: new Map() })));
+}
+
+function legendTown(area) {
+  return miniIcon((svg) => svg.append(townIcon({ id: "legend", area }, { px: 1, pos: new Map([["legend", { x: 0, y: 4 }]]) })));
 }
 
 function clinicLegendItems() {
-  return Object.keys(CLINIC_STYLE).map((type) => h("li", {}, legendSwatch(type), state.meta.clinic_types[type]));
+  return Object.keys(CLINIC_STYLE).map((type) => h("li", {}, legendClinic(type), state.meta.clinic_types[type]));
 }
 
-function drawPatientMap() {
+// Places labels so they do not cover each other or the icons: each label tries a
+// few positions (below, above, right, left) and takes the first free one.
+function makeLabeler(ctx) {
+  const boxes = [];
+  const free = (b) => !boxes.some((o) => b.x1 < o.x2 && b.x2 > o.x1 && b.y1 < o.y2 && b.y2 > o.y1);
+  const boxFor = (x, y, text, px, anchor) => {
+    const w = text.length * px * 0.58 * ctx.px;
+    const hgt = px * 1.2 * ctx.px;
+    const x1 = anchor === "middle" ? x - w / 2 : anchor === "start" ? x : x - w;
+    return { x1, x2: x1 + w, y1: y - hgt * 0.8, y2: y + hgt * 0.25 };
+  };
+  return {
+    reserve(x, y, halfW, halfH = halfW) {
+      boxes.push({ x1: x - halfW * ctx.px, x2: x + halfW * ctx.px, y1: y - halfH * ctx.px, y2: y + halfH * ctx.px });
+    },
+    place(candidates, text, opts) {
+      const fits = candidates.find((c) => free(boxFor(c.x, c.y, text, opts.px, c.anchor || "middle"))) || candidates[0];
+      boxes.push(boxFor(fits.x, fits.y, text, opts.px, fits.anchor || "middle"));
+      ctx.layers.labels.append(label(fits.x, fits.y, text, ctx, { ...opts, anchor: fits.anchor || "middle" }));
+    },
+  };
+}
+
+function around(ctx, p, { up = 28, down = 22, side = 18, lift = 4 } = {}) {
+  const u = ctx.px;
+  return [
+    { x: p.x, y: p.y + down * u },
+    { x: p.x, y: p.y - up * u },
+    { x: p.x + side * u, y: p.y + lift * u, anchor: "start" },
+    { x: p.x - side * u, y: p.y + lift * u, anchor: "end" },
+  ];
+}
+
+function reserveIcons(ctx, labeler) {
+  for (const c of state.region.communities) {
+    const p = ctx.pos.get(c.id);
+    labeler.reserve(p.x, p.y - 4 * ctx.px, 13, 12);
+  }
+  for (const k of state.region.clinics) {
+    const p = ctx.pos.get(k.id);
+    labeler.reserve(p.x, p.y - 6 * ctx.px, 15, 14);
+  }
+}
+
+function townLabels(ctx, labeler, skip = []) {
+  for (const c of state.region.communities) {
+    if (skip.includes(c.id)) continue;
+    labeler.place(around(ctx, ctx.pos.get(c.id)), c.name, { px: 11.5, weight: 600, color: INK_2 });
+  }
+}
+
+function driveCar(ctx, motionPath) {
+  if (!motionPath) return;
+  const outer = s("g");
+  const car = s("g", { transform: `scale(${ctx.px})` });
+  car.append(s("rect", { x: -10, y: -5.5, width: 20, height: 11, rx: 3.5, fill: INK, stroke: "#ffffff", "stroke-width": 1.4 }));
+  car.append(s("rect", { x: -3, y: -4, width: 7, height: 8, rx: 1.5, fill: "#cfe6f5" }));
+  car.append(s("rect", { x: 6, y: -4.5, width: 2.5, height: 2, fill: "#fff3bf" }));
+  car.append(s("rect", { x: 6, y: 2.5, width: 2.5, height: 2, fill: "#fff3bf" }));
+  outer.append(car);
+  if (!ctx.animate) {
+    // No animation (redraws while zooming, or reduced motion): park the car at
+    // the clinic, facing along the last stretch of road.
+    const pts = motionPath.split(/[ML ]+/).filter(Boolean).map((p) => p.split(",").map(Number));
+    const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]];
+    const angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+    outer.setAttribute("transform", `translate(${b[0]} ${b[1]}) rotate(${angle.toFixed(1)})`);
+  } else {
+    // animateMotion moves the group along the route itself; no transform needed.
+    outer.append(s("animateMotion", { path: motionPath, dur: "2.2s", fill: "freeze", rotate: "auto", begin: "0s" }));
+  }
+  ctx.layers.marks.append(outer);
+}
+
+/* ============================================================= zoom and pan */
+// Both picture maps can be zoomed with the + / - buttons, the mouse wheel, a
+// trackpad or a two-finger pinch, and moved by dragging (or the arrow keys).
+// A view is the visible window of the map: zoom 1 shows the whole region.
+// Moving only changes the SVG viewBox; zooming redraws the map so icons and
+// labels stay readable instead of growing with it.
+const MAX_ZOOM = 6;
+const ZOOM_STEP = 1.6;          // one click of + or -
+const ZOOM_GROWTH = 0.2;        // icons grow as zoom^0.2: a little, so zooming still feels like zooming
+const DRAG_START_PX = 4;        // a smaller movement is still a click (towns are clickable)
+
+function newView() {
+  return { zoom: 1, cx: null, cy: null, base: null, scene: null };
+}
+
+function resetView(view) {
+  Object.assign(view, { zoom: 1, cx: null, cy: null, base: null, scene: null });
+}
+
+function viewWindow(view) {
+  const w = view.base.w / view.zoom;
+  const hgt = view.base.h / view.zoom;
+  return { x: view.cx - w / 2, y: view.cy - hgt / 2, w, h: hgt };
+}
+
+function clampView(view) {
+  // Keep the window inside the whole-map view, so the region never slides away.
+  const { base } = view;
+  const w = base.w / view.zoom;
+  const hgt = base.h / view.zoom;
+  const cx = view.cx === null ? base.x + base.w / 2 : view.cx;
+  const cy = view.cy === null ? base.y + base.h / 2 : view.cy;
+  view.cx = Math.min(Math.max(cx, base.x + w / 2), base.x + base.w - w / 2);
+  view.cy = Math.min(Math.max(cy, base.y + hgt / 2), base.y + base.h - hgt / 2);
+}
+
+function setupMapZoom(svg, redraw) {
+  const view = state.views[svg.id];
+  const pane = svg.closest(".map-pane");
+  const button = (label, text, onClick) => {
+    const b = h("button", { type: "button", "aria-label": label, title: label }, text);
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const fitIcon = s("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" });
+  fitIcon.append(s("path", {
+    d: "M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4", fill: "none", stroke: "currentColor",
+    "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round",
+  }));
+  const zoomIn = button("Zoom in", "+", () => animateZoom(view.zoom * ZOOM_STEP));
+  const zoomOut = button("Zoom out", "−", () => animateZoom(view.zoom / ZOOM_STEP));
+  const fit = button("Show the whole map", fitIcon, () => animateZoom(1));
+  const level = h("span", { class: "zoom-level", "aria-live": "polite" });
+  pane.append(h("div", { class: "zoom-controls", role: "group", "aria-label": "Map zoom" }, zoomIn, level, zoomOut, fit));
+  pane.append(h("p", { class: "zoom-hint" }, "Scroll or pinch to zoom, then drag to move."));
+  svg.setAttribute("tabindex", "0");
+  svg.setAttribute("aria-keyshortcuts", "+ - 0 ArrowUp ArrowDown ArrowLeft ArrowRight");
+
+  let frame = 0;
+  let animation = 0;
+
+  const ready = () => Boolean(view.base) && state.region !== null;
+
+  function sync() {
+    const zoomed = view.zoom > 1.001;
+    zoomIn.disabled = view.zoom >= MAX_ZOOM - 0.001;
+    zoomOut.disabled = !zoomed;
+    fit.disabled = !zoomed;
+    level.textContent = `${Number(view.zoom.toFixed(1))}x`;
+    svg.classList.toggle("pannable", zoomed);
+    pane.classList.toggle("zoomed", zoomed);
+    // Zoomed in, a one-finger drag moves the map; at full view it scrolls the page.
+    svg.style.touchAction = zoomed ? "none" : "pan-y";
+  }
+
+  function draw(now = false) {
+    tooltip.hide();
+    if (now) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      redraw();
+      sync();
+    } else if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        redraw();
+        sync();
+      });
+    }
+  }
+
+  // Screen position (client pixels) to map coordinates, from the current window.
+  function toMap(clientX, clientY) {
+    const rect = svg.getBoundingClientRect();
+    const vb = viewWindow(view);
+    return { x: vb.x + ((clientX - rect.left) / rect.width) * vb.w, y: vb.y + ((clientY - rect.top) / rect.height) * vb.h };
+  }
+
+  // Zoom to `zoom`, keeping the map point `anchor` at the same spot on screen.
+  function zoomAt(zoom, anchor = null, now = false) {
+    if (!ready()) return;
+    const target = Math.min(Math.max(zoom, 1), MAX_ZOOM);
+    if (Math.abs(target - view.zoom) < 1e-6) return;
+    const before = viewWindow(view);
+    const a = anchor || { x: view.cx, y: view.cy };
+    const fx = (a.x - before.x) / before.w;
+    const fy = (a.y - before.y) / before.h;
+    const w = view.base.w / target;
+    const hgt = view.base.h / target;
+    view.zoom = target;
+    view.cx = a.x - fx * w + w / 2;
+    view.cy = a.y - fy * hgt + hgt / 2;
+    clampView(view);
+    draw(now);
+  }
+
+  function animateZoom(target) {
+    if (!ready()) return;
+    cancelAnimationFrame(animation);
+    const from = view.zoom;
+    const to = Math.min(Math.max(target, 1), MAX_ZOOM);
+    const anchor = { x: view.cx, y: view.cy };          // the middle of the view stays put
+    if (REDUCED_MOTION) {
+      zoomAt(to, anchor, true);
+      return;
+    }
+    const start = performance.now();
+    const step = (time) => {
+      const t = Math.min(1, (time - start) / 220);
+      const eased = 1 - Math.pow(1 - t, 3);
+      zoomAt(Math.exp(Math.log(from) + (Math.log(to) - Math.log(from)) * eased), anchor, true);
+      if (t < 1) animation = requestAnimationFrame(step);
+    };
+    animation = requestAnimationFrame(step);
+  }
+
+  // Move the map by a screen distance; no redraw needed, only a new viewBox.
+  function panBy(dx, dy) {
+    if (!ready() || view.zoom <= 1) return;
+    const rect = svg.getBoundingClientRect();
+    const vb = viewWindow(view);
+    view.cx -= (dx / rect.width) * vb.w;
+    view.cy -= (dy / rect.height) * vb.h;
+    clampView(view);
+    const next = viewWindow(view);
+    svg.setAttribute("viewBox", `${next.x} ${next.y} ${next.w} ${next.h}`);
+  }
+
+  svg.addEventListener("wheel", (evt) => {
+    if (!ready()) return;
+    evt.preventDefault();
+    const delta = evt.deltaMode === 1 ? evt.deltaY * 16 : evt.deltaY;
+    const speed = evt.ctrlKey ? 0.01 : 0.0018;         // ctrl + wheel is a trackpad pinch
+    zoomAt(view.zoom * Math.exp(-delta * speed), toMap(evt.clientX, evt.clientY));
+  }, { passive: false });
+
+  svg.addEventListener("dblclick", (evt) => {
+    if (evt.target.closest(".community")) return;      // double-clicking a town only sets the home
+    evt.preventDefault();
+    zoomAt(view.zoom * ZOOM_STEP, toMap(evt.clientX, evt.clientY));
+  });
+
+  // Dragging and pinching, for mouse, pen and touch alike.
+  const pointers = new Map();
+  let drag = null;
+  let pinch = null;
+  let suppressClick = false;
+
+  const pinchState = () => {
+    const [a, b] = [...pointers.values()];
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+
+  svg.addEventListener("pointerdown", (evt) => {
+    if (evt.pointerType === "mouse" && evt.button !== 0) return;
+    pointers.set(evt.pointerId, { x: evt.clientX, y: evt.clientY });
+    if (pointers.size === 1) {
+      drag = { id: evt.pointerId, x0: evt.clientX, y0: evt.clientY, x: evt.clientX, y: evt.clientY, moving: false };
+    } else if (pointers.size === 2) {
+      pinch = pinchState();
+      drag = null;
+      for (const id of pointers.keys()) {
+        try { svg.setPointerCapture(id); } catch (err) { /* pointer already gone */ }
+      }
+    }
+  });
+
+  svg.addEventListener("pointermove", (evt) => {
+    if (!pointers.has(evt.pointerId)) return;
+    pointers.set(evt.pointerId, { x: evt.clientX, y: evt.clientY });
+    if (pinch && pointers.size === 2) {
+      const now = pinchState();
+      panBy(now.x - pinch.x, now.y - pinch.y);
+      zoomAt(view.zoom * (now.dist / pinch.dist), toMap(now.x, now.y));
+      pinch = now;
+      suppressClick = true;
+      return;
+    }
+    if (!drag || drag.id !== evt.pointerId) return;
+    if (!drag.moving) {
+      if (view.zoom <= 1 || Math.hypot(evt.clientX - drag.x0, evt.clientY - drag.y0) < DRAG_START_PX) return;
+      drag.moving = true;
+      svg.setPointerCapture(evt.pointerId);
+      svg.classList.add("dragging");
+      tooltip.hide();
+    }
+    panBy(evt.clientX - drag.x, evt.clientY - drag.y);
+    drag.x = evt.clientX;
+    drag.y = evt.clientY;
+  });
+
+  const release = (evt) => {
+    if (!pointers.delete(evt.pointerId)) return;
+    if (drag && drag.id === evt.pointerId) {
+      if (drag.moving) suppressClick = true;
+      drag = null;
+    }
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 0) svg.classList.remove("dragging");
+    if (suppressClick) setTimeout(() => { suppressClick = false; }, 0);
+  };
+  svg.addEventListener("pointerup", release);
+  svg.addEventListener("pointercancel", release);
+
+  // A drag that ends over a town must not also set the patient's home.
+  svg.addEventListener("click", (evt) => {
+    if (!suppressClick) return;
+    evt.stopPropagation();
+    evt.preventDefault();
+    suppressClick = false;
+  }, true);
+
+  svg.addEventListener("keydown", (evt) => {
+    const step = 80;
+    const actions = {
+      "+": () => animateZoom(view.zoom * ZOOM_STEP),
+      "=": () => animateZoom(view.zoom * ZOOM_STEP),
+      "-": () => animateZoom(view.zoom / ZOOM_STEP),
+      _: () => animateZoom(view.zoom / ZOOM_STEP),
+      0: () => animateZoom(1),
+      ArrowLeft: () => panBy(step, 0),
+      ArrowRight: () => panBy(-step, 0),
+      ArrowUp: () => panBy(0, step),
+      ArrowDown: () => panBy(0, -step),
+    };
+    const action = actions[evt.key];
+    if (!action || evt.altKey || evt.metaKey || evt.ctrlKey) return;
+    evt.preventDefault();
+    action();
+  });
+
+  sync();
+  return { sync };
+}
+
+/* ============================================================ find care map */
+function drawPatientMap({ animate = false } = {}) {
   const svg = $("patient-map");
   const r = state.patient.result;
-  const ctx = prepareMap(svg, state.region);
-  const { unit, layers } = ctx;
-  drawRoads(ctx, { labels: state.region.is_toy });
+  const ctx = prepareScene(svg, state.region, { animate });
+  const { px, layers } = ctx;
+  drawRoadNetwork(ctx, { labels: state.region.is_toy });
 
   const selected = r ? r.options.find((o) => o.clinic_id === state.patient.selected) : null;
-  if (r && r.nearest && selected && r.nearest.clinic_id !== selected.clinic_id) drawRoute(ctx, r.nearest.path, "nearest");
-  if (selected) drawRoute(ctx, selected.path, "chosen");
+  if (r && r.nearest && selected && r.nearest.clinic_id !== selected.clinic_id) pictureRoute(ctx, r.nearest.path, "nearest");
+  const motion = selected ? pictureRoute(ctx, selected.path, "chosen") : null;
 
   const home = r ? r.home.id : $("home-select").value;
-  const minutesFromHome = new Map();
-  if (r) for (const o of r.options) minutesFromHome.set(o.clinic_id, o.minutes);
-
   for (const c of state.region.communities) {
     const isHome = c.id === home;
-    const radius = radiusFor(c.population, unit) * (isHome ? 1.5 : 1);
-    const dot = s("circle", {
-      cx: c.x, cy: c.y, r: radius, class: "community",
-      fill: isHome ? SIGN_GREEN : "#ffffff", stroke: isHome ? "#ffffff" : INK_2,
-      "stroke-width": (isHome ? 0.45 : 0.2) * unit,
-    });
-    attachTooltip(dot, () => `<strong>${esc(c.name)}</strong>${fmtInt(c.population)} people, ${c.area}` +
+    const icon = townIcon(c, ctx, { home: isHome });
+    icon.classList.add("community");
+    attachTooltip(icon, () => `<strong>${esc(c.name)}</strong>${fmtInt(c.population)} people, ${c.area}` +
       `<br><span class="muted">${isHome ? "Patient's home" : "Click to make this the patient's home"}</span>`);
-    dot.addEventListener("click", () => setHome(c.id));
-    layers.communities.append(dot);
+    icon.addEventListener("click", () => setHome(c.id));
+    layers.communities.append(icon);
   }
-  drawClinics(ctx, { highlight: [selected && selected.clinic_id, r && r.nearest && r.nearest.clinic_id] });
+  const highlight = [selected && selected.clinic_id, r && r.nearest && r.nearest.clinic_id];
+  for (const clinic of state.region.clinics) {
+    const icon = clinicIcon(clinic, ctx, { scale: highlight.includes(clinic.id) ? 1.25 : 1 });
+    attachTooltip(icon, () => clinicTooltip(clinic));
+    layers.clinics.append(icon);
+  }
+  driveCar(ctx, motion);
 
-  // Labels go on the side away from the home town so they do not collide.
-  const homeNode = state.nodes.get(home);
-  const markerHalf = clinicSize(ctx, 1.3) / 2;
-  const clinicLabel = (id, text, color) => {
-    const n = state.nodes.get(id);
-    const above = homeNode && n.y < homeNode.y;
-    const y = above ? n.y - markerHalf - 7 * ctx.px : n.y + markerHalf + 16 * ctx.px;
-    layers.labels.append(label(n.x, y, text, ctx, { color, px: 14 }));
-  };
-  if (homeNode) {
-    const selNode = selected ? state.nodes.get(selected.clinic_id) : null;
-    const homeR = radiusFor(homeNode.population, unit) * 1.5;
-    const labelBelow = selNode && selNode.y < homeNode.y;
-    const y = labelBelow ? homeNode.y + homeR + 17 * ctx.px : homeNode.y - homeR - 8 * ctx.px;
-    layers.labels.append(label(homeNode.x, y, `Home: ${homeNode.name}`, ctx, { px: 14 }));
+  const labeler = makeLabeler(ctx);
+  reserveIcons(ctx, labeler);
+  const homePos = ctx.pos.get(home);
+  if (homePos) {
+    labeler.reserve(homePos.x, homePos.y - 28 * px, 9, 10);              // the map pin
+    labeler.place(around(ctx, homePos, { up: 46, down: 22, side: 16, lift: -26 }).slice(1).concat(around(ctx, homePos)[0]),
+      `Home: ${state.nodes.get(home).name}`, { px: 14 });
   }
+  const clinicLabel = (id, text, color) => {
+    const p = ctx.pos.get(id);
+    labeler.place(around(ctx, p, { up: 32, down: 24, side: 20, lift: -6 }).slice(1).concat(around(ctx, p, { down: 24 })[0]),
+      text, { color, px: 14 });
+  };
   if (selected) {
     const tag = selected.clinic_id === (r.recommended && r.recommended.clinic_id) ? "Cheapest" : "Selected";
     clinicLabel(selected.clinic_id, `${tag}: ${money(selected.total_cost)}`, SIGN_GREEN);
@@ -585,19 +1201,20 @@ function drawPatientMap() {
   if (r && r.nearest && selected && r.nearest.clinic_id !== selected.clinic_id) {
     clinicLabel(r.nearest.clinic_id, `Nearest: ${money(r.nearest.total_cost)}`, INK);
   }
+  townLabels(ctx, labeler, [home]);
 
   const legend = $("patient-legend");
   clear(legend);
   legend.append(h("ul", {},
     h("li", {}, h("span", { class: "legend-line", "aria-hidden": "true" }), "Route to the selected clinic"),
     h("li", {}, h("span", { class: "legend-line dashed", "aria-hidden": "true" }), "Route to the nearest clinic"),
+    h("li", {}, legendTown("rural"), legendTown("urban"), "Town and city (click to set home)"),
     ...clinicLegendItems()));
 }
 
 /* ========================================================== plan new clinics */
 function buildPlannerControls() {
-  const method = $("method-select");
-  for (const [id, text] of Object.entries(state.meta.methods)) method.append(h("option", { value: id }, text));
+  $("k-input").max = String(state.meta.max_k);
   $("k-input").addEventListener("input", showPlannerOutputs);
   $("threshold-input").addEventListener("input", showPlannerOutputs);
   $("planner-form").addEventListener("submit", (evt) => {
@@ -617,13 +1234,11 @@ function buildPlannerControls() {
 
 function configurePlanner() {
   const k = $("k-input");
-  k.max = String(Math.min(10, state.region.communities.length));
-  if (state.region.preset === "toy_line") {
-    k.value = "1";
-    $("method-select").value = "greedy_kcenter";
-  } else if (Number(k.value) > Number(k.max)) {
-    k.value = k.max;
-  }
+  k.max = String(Math.min(state.meta.max_k, state.region.communities.length));
+  if (state.region.preset === "toy_line") k.value = "1";
+  else if (state.lastPreset === "toy_line") k.value = "3";      // back from the one-clinic toy example
+  else if (Number(k.value) > Number(k.max)) k.value = k.max;
+  state.lastPreset = state.region.preset;
   showPlannerOutputs();
 }
 
@@ -644,7 +1259,6 @@ async function updatePlanner() {
     const result = await api("/api/plan", {
       ...regionParams(),
       k: $("k-input").value,
-      method: $("method-select").value,
       threshold: $("threshold-input").value,
     });
     if (requestId !== state.planner.requestId) return;
@@ -663,40 +1277,61 @@ async function updatePlanner() {
 
 function renderPlanner() {
   const r = state.planner.result;
+  const G = r.greedy;
+  const O = r.optimal;
+
+  const versus = $("versus");
+  clear(versus);
+  const verdict = r.k === 0
+    ? "No new clinics: both columns show today's access."
+    : r.ratio <= 1.0001
+      ? "Greedy found the best possible plan."
+      : `Greedy's worst trip is ${r.ratio.toFixed(2)}x the best possible (it is guaranteed to stay within 2x).`;
+  versus.append(
+    h("div", { class: "versus-side" },
+      h("p", { class: "versus-name" }, "Greedy"),
+      h("p", { class: "versus-value" }, `${mins(G.metrics.max_minutes)} min`),
+      h("p", { class: "versus-note" }, `worst trip, found in ${G.runtime_ms.toFixed(2)} ms`)),
+    h("div", { class: "versus-side" },
+      h("p", { class: "versus-name" }, "Best possible"),
+      h("p", { class: "versus-value" }, `${mins(O.metrics.max_minutes)} min`),
+      h("p", { class: "versus-note" }, `brute force checked ${fmtInt(O.evaluated)} site sets in ${O.runtime_ms.toFixed(1)} ms`)),
+    h("p", { class: "versus-verdict" }, verdict));
+
   const tbody = $("metrics-table").querySelector("tbody");
   clear(tbody);
+  const B = r.before;
   const rows = [
-    ["Worst-off town", `${r.before.max_minutes} min`, `${r.after.max_minutes} min`, r.after.max_minutes < r.before.max_minutes,
-      `${r.before.worst_community_name}`, `${r.after.worst_community_name}`],
-    ["Average resident", `${r.before.avg_minutes} min`, `${r.after.avg_minutes} min`, r.after.avg_minutes < r.before.avg_minutes],
-    ["Median town", `${r.before.median_minutes} min`, `${r.after.median_minutes} min`, r.after.median_minutes < r.before.median_minutes],
-    [`Residents within ${r.threshold} min`, `${r.before.pct_within}%`, `${r.after.pct_within}%`, r.after.pct_within > r.before.pct_within],
-    [`Towns over ${r.threshold} min away`, String(r.before.communities_beyond), String(r.after.communities_beyond),
-      r.after.communities_beyond < r.before.communities_beyond],
+    ["Worst-off town", (m) => `${mins(m.max_minutes)} min`, (m) => m.max_minutes, -1, (m) => m.worst_community_name],
+    ["Average resident", (m) => `${mins(m.avg_minutes)} min`, (m) => m.avg_minutes, -1],
+    ["Median town", (m) => `${mins(m.median_minutes)} min`, (m) => m.median_minutes, -1],
+    [`Residents within ${r.threshold} min`, (m) => `${m.pct_within}%`, (m) => m.pct_within, 1],
+    [`Towns over ${r.threshold} min away`, (m) => String(m.communities_beyond), (m) => m.communities_beyond, -1],
   ];
-  for (const [name, before, after, improved, beforeSub, afterSub] of rows) {
-    tbody.append(h("tr", {},
-      h("td", {}, name),
-      h("td", { class: "num" }, before, beforeSub ? h("span", { class: "sub" }, beforeSub) : null),
-      h("td", { class: "num" }, h("span", { class: improved ? "better" : null }, after),
-        afterSub ? h("span", { class: "sub" }, afterSub) : null)));
+  for (const [name, show, value, better, sub] of rows) {
+    const cell = (m, compare) => {
+      const improved = compare && (better < 0 ? value(m) < value(B) : value(m) > value(B));
+      return h("td", { class: "num" }, h("span", { class: improved ? "better" : null }, show(m)),
+        sub ? h("span", { class: "sub" }, sub(m)) : null);
+    };
+    tbody.append(h("tr", {}, h("td", {}, name), cell(B, false), cell(G.metrics, true), cell(O.metrics, true)));
   }
 
   const list = $("site-list");
   clear(list);
-  for (const site of r.sites) {
-    let why = "";
-    if (site.farthest_minutes !== null && site.farthest_minutes !== undefined) {
-      why = `It was the town farthest from care (${mins(site.farthest_minutes)} min); worst trip after: ${mins(site.radius_after)} min.`;
-    } else if (site.weighted_avg_after !== null && site.weighted_avg_after !== undefined) {
-      why = `Average trip after opening it: ${mins(site.weighted_avg_after)} min.`;
-    }
-    list.append(h("li", {}, h("div", {}, h("strong", {}, site.name), why ? h("span", {}, why) : null)));
+  for (const site of G.sites) {
+    list.append(h("li", {}, h("div", {}, h("strong", {}, site.name),
+      h("span", {}, `Farthest town from care (${mins(site.farthest_minutes)} min); worst trip after: ${mins(site.radius_after)} min.`))));
   }
-  if (!r.sites.length) list.append(h("li", {}, h("div", {}, "No new clinics (k = 0).")));
+  if (!G.sites.length) list.append(h("li", {}, h("div", {}, "No new clinics.")));
 
-  const notes = [`${r.method_label}: ${r.runtime_ms.toFixed(2)} ms.`, ...r.notes];
-  $("planner-notes").textContent = notes.join(" ");
+  const best = $("optimal-list");
+  clear(best);
+  best.append(h("p", {}, O.sites.length ? O.sites.map((x) => x.name).join(", ") : "No new clinics."));
+  const same = G.sites.map((x) => x.id).sort().join() === O.sites.map((x) => x.id).sort().join();
+  if (O.sites.length) best.append(h("p", { class: "hint" }, same ? "The same towns greedy chose." : "A different set of towns from greedy's."));
+
+  $("planner-notes").textContent = r.notes.join(" ");
   drawPlannerMap();
 }
 
@@ -710,54 +1345,54 @@ function drawPlannerMap() {
   const r = state.planner.result;
   if (!r) return;
   const svg = $("planner-map");
-  const ctx = prepareMap(svg, state.region);
-  const { unit, layers } = ctx;
-  const after = state.planner.view === "after";
-  const dist = after ? r.distance_after : r.distance_before;
-  const metrics = after ? r.after : r.before;
-  drawRoads(ctx, { labels: state.region.is_toy });
+  const ctx = prepareScene(svg, state.region);
+  const { px, layers } = ctx;
+  const view = state.planner.view;
+  const plan = view === "greedy" ? r.greedy : view === "optimal" ? r.optimal : null;
+  const dist = plan ? plan.distance : r.distance_before;
+  const metrics = plan ? plan.metrics : r.before;
+  drawRoadNetwork(ctx, { labels: state.region.is_toy });
 
   for (const c of state.region.communities) {
-    const minutes = dist[c.id];
-    const dot = s("circle", {
-      cx: c.x, cy: c.y, r: radiusFor(c.population, unit) * 1.15,
-      fill: rampColor(minutes), stroke: INK_2, "stroke-width": 0.15 * unit,
-    });
-    attachTooltip(dot, () => `<strong>${esc(c.name)}</strong>${fmtInt(c.population)} people, ${c.area}` +
+    const icon = townIcon(c, ctx, { tint: rampColor(dist[c.id]) });
+    attachTooltip(icon, () => `<strong>${esc(c.name)}</strong>${fmtInt(c.population)} people, ${c.area}` +
       `<br>Nearest clinic now: ${mins(r.distance_before[c.id])} min` +
-      `<br>With new clinics: ${mins(r.distance_after[c.id])} min`);
-    layers.communities.append(dot);
+      `<br>Greedy plan: ${mins(r.greedy.distance[c.id])} min` +
+      `<br>Best plan: ${mins(r.optimal.distance[c.id])} min`);
+    layers.communities.append(icon);
   }
-  drawClinics(ctx, { scale: 0.8 });
-
-  if (after) {
-    r.sites.forEach((site) => {
-      const n = state.nodes.get(site.id);
-      const size = Math.max(3.4 * unit, 20 * ctx.px);
-      const g = s("g", { transform: `translate(${n.x} ${n.y})` });
-      g.append(s("rect", {
-        x: -size / 2, y: -size / 2, width: size, height: size, rx: 0.4 * unit, transform: "rotate(45)",
-        fill: SIGN_GREEN, stroke: "#ffffff", "stroke-width": 2 * ctx.px,
-      }));
-      const t = s("text", { "font-size": size * 0.6, "font-weight": 800, fill: "#fff", "text-anchor": "middle", "dominant-baseline": "central" });
-      t.textContent = String(site.order);
-      g.append(t);
-      attachTooltip(g, () => `<strong>New clinic ${site.order}: ${esc(site.name)}</strong>` +
-        (site.farthest_minutes !== null && site.farthest_minutes !== undefined
-          ? `Chosen because it was ${mins(site.farthest_minutes)} min from care.` : ""));
-      layers.marks.append(g);
+  for (const clinic of state.region.clinics) {
+    const icon = clinicIcon(clinic, ctx, { scale: 0.9 });
+    attachTooltip(icon, () => clinicTooltip(clinic));
+    layers.clinics.append(icon);
+  }
+  if (plan) {
+    plan.sites.forEach((site) => {
+      const id = `new-${site.id}`;
+      ctx.pos.set(id, slotPosition(ctx, site.id));
+      const p = ctx.pos.get(id);
+      const town = ctx.pos.get(site.id);
+      layers.roads.append(s("line", { x1: town.x, y1: town.y, x2: p.x, y2: p.y, stroke: SIGN_GREEN, "stroke-width": 3 * px, "stroke-dasharray": `${3 * px} ${3 * px}` }));
+      const icon = clinicIcon({ id, type: "community_health_center", x: p.x, y: p.y }, ctx,
+        { scale: 1.15, color: SIGN_GREEN, badge: view === "greedy" ? String(site.order) : "+", ink: "#ffffff" });
+      attachTooltip(icon, () => `<strong>New clinic in ${esc(site.name)}</strong>` +
+        (view === "greedy" ? `Greedy's pick number ${site.order}: the town farthest from care (${mins(site.farthest_minutes)} min).`
+          : "Part of the best possible set, found by brute force."));
+      layers.marks.append(icon);
     });
   }
 
-  const worst = state.nodes.get(metrics.worst_community);
+  const labeler = makeLabeler(ctx);
+  reserveIcons(ctx, labeler);
+  if (plan) plan.sites.forEach((site) => { const p = ctx.pos.get(`new-${site.id}`); labeler.reserve(p.x, p.y - 6 * px, 17, 16); });
+  const worst = ctx.pos.get(metrics.worst_community);
   if (worst && metrics.max_minutes > 0) {
-    layers.marks.append(s("circle", {
-      cx: worst.x, cy: worst.y, r: radiusFor(worst.population, unit) * 1.15 + 1.2 * unit,
-      fill: "none", stroke: INK, "stroke-width": 0.35 * unit,
-    }));
-    layers.labels.append(label(worst.x, worst.y - radiusFor(worst.population, unit) * 1.15 - 1.2 * unit - 9 * ctx.px,
-      `Worst-off: ${worst.name}, ${mins(metrics.max_minutes)} min`, ctx, { px: 14 }));
+    layers.marks.append(s("circle", { cx: worst.x, cy: worst.y - 3 * px, r: 25 * px, fill: "none", stroke: INK, "stroke-width": 2.2 * px, "stroke-dasharray": `${5 * px} ${3 * px}` }));
+    labeler.reserve(worst.x, worst.y - 3 * px, 26, 26);
+    labeler.place(around(ctx, worst, { up: 34, down: 38, side: 30, lift: 0 }).slice(1).concat(around(ctx, worst, { down: 38 })[0]),
+      `Worst-off: ${state.nodes.get(metrics.worst_community).name}, ${mins(metrics.max_minutes)} min`, { px: 14 });
   }
+  townLabels(ctx, labeler);
 
   const legend = $("planner-legend");
   clear(legend);
@@ -765,12 +1400,14 @@ function drawPlannerMap() {
     const text = i === 0 ? `0-${RAMP_BREAKS[0]}` : i < RAMP_BREAKS.length ? `${RAMP_BREAKS[i - 1]}-${RAMP_BREAKS[i]}` : `${RAMP_BREAKS[RAMP_BREAKS.length - 1]}+`;
     return h("span", {}, h("i", { style: `background:${color}` }), text);
   });
+  const viewName = { before: "now", greedy: "with greedy's clinics", optimal: "with the best clinics" }[view];
   legend.append(
-    h("p", { class: "legend-title" }, `Minutes to the nearest clinic (${after ? "with new clinics" : "now"})`),
+    h("p", { class: "legend-title" }, `Minutes to the nearest clinic (${viewName})`),
     h("div", { class: "legend-ramp" }, ...bins),
     h("ul", { style: "margin-top:8px" },
-      h("li", {}, h("span", { class: "type-dot", style: `background:${SIGN_GREEN};transform:rotate(45deg) scale(0.8)`, "aria-hidden": "true" }), "New clinic, numbered in the order chosen"),
-      h("li", {}, legendSwatch("hospital_outpatient"), legendSwatch("urgent_care"), legendSwatch("community_health_center"), legendSwatch("free_clinic"), "Existing clinics")));
+      h("li", {}, miniIcon((g) => g.append(clinicIcon({ id: "legend", type: "community_health_center", x: 0, y: 0 },
+        { px: 1, pos: new Map() }, { color: SIGN_GREEN, badge: "1", ink: "#ffffff" }))), "New clinic (numbers show greedy's order)"),
+      h("li", {}, legendClinic("hospital_outpatient"), legendClinic("urgent_care"), legendClinic("community_health_center"), legendClinic("free_clinic"), "Existing clinics")));
 }
 
 /* ================================================================ charts */
@@ -781,7 +1418,10 @@ function niceTicks(min, max, count = 5) {
   const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((st) => st >= rough);
   const start = Math.floor(min / step) * step;
   const ticks = [];
-  for (let v = start; v <= max + step * 0.5; v += step) ticks.push(Number(v.toFixed(10)));
+  for (let v = start; ; v += step) {         // always end on a tick at or above max
+    ticks.push(Number(v.toFixed(10)));
+    if (v >= max - 1e-9) break;
+  }
   return ticks;
 }
 
@@ -893,7 +1533,7 @@ function barChart(holder, { bars, yLabel, xLabel, valueFormat = compact, divider
     const d = hgt <= 0 ? "" :
       `M${x0},${m.top + ih} V${y0 + radius} Q${x0},${y0} ${x0 + radius},${y0} H${x0 + width - radius} ` +
       `Q${x0 + width},${y0} ${x0 + width},${y0 + radius} V${m.top + ih} Z`;
-    const bar = s("path", { d, fill: b.color || METHOD_COLOR.kcenter });
+    const bar = s("path", { d, fill: b.color || METHOD_COLOR.greedy });
     svg.append(bar);
     axisText(svg, cx, y0 - 6, valueFormat(b.value), { "text-anchor": "middle", fill: INK, "font-weight": 600 });
     axisText(svg, cx, m.top + ih + 18, b.label, { "text-anchor": "middle" });
@@ -954,20 +1594,22 @@ function renderExperiments() {
   const all = groups["All patients"];
   const curve = data.sim_b.k_curve;
   const ratios = data.sim_b.ratios;
-  const C = data.sim_c;
+  const BF = data.sim_c.bruteforce;
   const D = data.sim_d;
-  const k5 = curve.find((row) => row.k === 5) || curve[curve.length - 1];
-  const k0 = curve[0];
+  const kNew = data.settings.new_clinics;
+  const atK = (k) => curve.find((row) => row.k === k) || curve[curve.length - 1];
+  const k3 = atK(3);
 
   $("experiments-intro").textContent =
-    `Results from experiments/run_experiments.py (run ${data.generated.replace("T", " ")}, ` +
-    `${data.runtime_seconds} s). The default region has ${data.region.communities} towns, ` +
-    `${data.region.clinics} clinics and ${fmtInt(data.region.population)} residents. ` +
-    `${fmtInt(all.patients)} simulated patients value travel at $${data.settings.time_value.toFixed(2)} per minute. ` +
-    `Hover over a chart for exact values, or open its data table.`;
+    `Results from experiments/run_experiments.py (run ${data.generated.replace("T", " ")}). ` +
+    `The region has ${data.region.communities} towns, ${data.region.clinics} clinics and ` +
+    `${fmtInt(data.region.population)} residents. ${fmtInt(all.patients)} simulated patients value travel at ` +
+    `$${data.settings.time_value.toFixed(2)} per minute. Hover over a chart for exact values, or open its data table.`;
 
   const groupOrder = [["private", "Private"], ["medicaid", "Medicaid"], ["medicare", "Medicare"],
     ["uninsured", "Uninsured"], ["urban", "Urban"], ["rural", "Rural"]];
+  const GREEDY = METHOD_COLOR.greedy;
+  const OPTIMAL = METHOD_COLOR.optimal;
 
   chartCard(grid, {
     title: "How often the nearest clinic is not the cheapest",
@@ -982,8 +1624,8 @@ function renderExperiments() {
 
   chartCard(grid, {
     title: "What choosing the cheapest clinic saves",
-    takeaway: `When the two differ, patients save ${money0(all.mean_savings_when_differ)} per visit on average, ` +
-      `for ${all.mean_extra_minutes_when_differ} extra minutes each way.`,
+    takeaway: `When the two differ, uninsured patients save ${money0(groups.uninsured.mean_savings_when_differ)} per visit ` +
+      `on average, but drive ${groups.uninsured.mean_extra_minutes_when_differ} more minutes each way to do it.`,
     build: (el) => barChart(el, {
       bars: groupOrder.map(([key, name]) => ({ label: name, value: groups[key].mean_savings_when_differ })),
       yLabel: "$ saved per visit", valueFormat: (v) => money0(v), dividerAfter: 3,
@@ -1000,11 +1642,11 @@ function renderExperiments() {
     title: "The answer depends on what travel time is worth",
     takeaway: `If time were free, ${sens[0].pct_differ_all}% of patients would skip the nearest clinic; ` +
       `at $${sens[sens.length - 1].time_value.toFixed(2)} a minute only ${sens[sens.length - 1].pct_differ_all}% would.`,
-    legend: [{ name: "Urban patients", color: METHOD_COLOR.kcenter }, { name: "Rural patients", color: METHOD_COLOR.kmedian }],
+    legend: [{ name: "Urban patients", color: GREEDY }, { name: "Rural patients", color: OPTIMAL }],
     build: (el) => lineChart(el, {
       series: [
-        { name: "Urban", color: METHOD_COLOR.kcenter, points: sens.map((x) => [x.time_value, x.pct_differ_urban]) },
-        { name: "Rural", color: METHOD_COLOR.kmedian, points: sens.map((x) => [x.time_value, x.pct_differ_rural]) },
+        { name: "Urban", color: GREEDY, points: sens.map((x) => [x.time_value, x.pct_differ_urban]) },
+        { name: "Rural", color: OPTIMAL, points: sens.map((x) => [x.time_value, x.pct_differ_rural]) },
       ],
       xLabel: "value of travel time ($ per minute)", yLabel: "% choosing a farther clinic",
       xFormat: (v) => `$${Number(v).toFixed(2)}`, yFormat: (v) => `${v}%`,
@@ -1012,43 +1654,28 @@ function renderExperiments() {
     table: { headers: ["$ per minute", "All %", "Urban %", "Rural %"], rows: sens.map((x) => [x.time_value, x.pct_differ_all, x.pct_differ_urban, x.pct_differ_rural]) },
   });
 
-  const methodLegend = [
-    { name: "Greedy k-center", color: METHOD_COLOR.kcenter },
-    { name: "Greedy k-median", color: METHOD_COLOR.kmedian },
-    { name: "Random sites (mean)", color: METHOD_COLOR.random },
-  ];
+  const methodLegend = [{ name: "Greedy k-center", color: GREEDY }, { name: "Brute-force optimum", color: OPTIMAL }];
   const curveSeries = (suffix) => [
-    { name: "Greedy k-center", color: METHOD_COLOR.kcenter, points: curve.map((x) => [x.k, x[`kcenter_${suffix}`]]) },
-    { name: "Greedy k-median", color: METHOD_COLOR.kmedian, points: curve.map((x) => [x.k, x[`kmedian_${suffix}`]]) },
-    { name: "Random (mean)", color: METHOD_COLOR.random, points: curve.map((x) => [x.k, x[`random_${suffix}`]]) },
+    { name: "Greedy", color: GREEDY, points: curve.map((x) => [x.k, x[`greedy_${suffix}`]]) },
+    { name: "Optimal", color: OPTIMAL, points: curve.map((x) => [x.k, x[`optimal_${suffix}`]]) },
   ];
   chartCard(grid, {
     title: "The worst-off town as clinics are added",
-    takeaway: `With 5 new clinics, greedy k-center cuts the longest trip from ${k0.kcenter_max} to ${k5.kcenter_max} minutes; ` +
-      `k-median leaves it at ${k5.kmedian_max}.`,
+    takeaway: `Both methods cut the longest trip from ${curve[0].greedy_max} minutes. With 3 clinics greedy reaches ` +
+      `${k3.greedy_max} minutes and the true optimum ${k3.optimal_max}.`,
     legend: methodLegend,
     build: (el) => lineChart(el, { series: curveSeries("max"), xLabel: "new clinics (k)", yLabel: "minutes", xTicks: curve.map((x) => x.k), yMin: 0 }),
-    table: { headers: ["k", "k-center", "k-median", "random"], rows: curve.map((x) => [x.k, x.kcenter_max, x.kmedian_max, x.random_max]) },
-  });
-
-  chartCard(grid, {
-    title: `Residents within ${data.settings.threshold} minutes of a clinic`,
-    takeaway: `With 5 new clinics, k-median covers ${k5.kmedian_within}% of residents, k-center ${k5.kcenter_within}% ` +
-      `and random sites ${k5.random_within}%. Each objective wins on its own measure.`,
-    legend: methodLegend,
-    build: (el) => lineChart(el, { series: curveSeries("within"), xLabel: "new clinics (k)", yLabel: "% of residents", xTicks: curve.map((x) => x.k), yFormat: (v) => `${v}%` }),
-    table: { headers: ["k", "k-center %", "k-median %", "random %"], rows: curve.map((x) => [x.k, x.kcenter_within, x.kmedian_within, x.random_within]) },
+    table: { headers: ["k", "greedy", "optimal", "ratio"], rows: curve.map((x) => [x.k, x.greedy_max, x.optimal_max, x.ratio]) },
   });
 
   chartCard(grid, {
     title: "Greedy compared with the true optimum",
-    takeaway: `On ${ratios.instances} small instances solved exactly by brute force, greedy averaged ` +
-      `${ratios.mean_ratio}x the optimal worst-case trip and never exceeded ${ratios.max_ratio}x, within the proven 2x bound.`,
+    takeaway: `On ${ratios.instances} random regions of 10 to 20 towns, greedy averaged ${ratios.mean_ratio}x the ` +
+      `optimal worst trip and never exceeded ${ratios.max_ratio}x, inside the proven 2x bound.`,
     extra: h("div", { class: "stat-row" },
-      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.mean_ratio}x`), h("div", { class: "label" }, "greedy, mean ratio")),
-      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.max_ratio}x`), h("div", { class: "label" }, "greedy, worst ratio")),
-      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.pct_optimal}%`), h("div", { class: "label" }, "greedy exactly optimal")),
-      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.mean_random_ratio}x`), h("div", { class: "label" }, "random sites, mean ratio"))),
+      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.mean_ratio}x`), h("div", { class: "label" }, "mean ratio")),
+      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.max_ratio}x`), h("div", { class: "label" }, "worst ratio")),
+      h("div", { class: "stat" }, h("div", { class: "value" }, `${ratios.pct_optimal}%`), h("div", { class: "label" }, "exactly optimal"))),
     build: (el) => barChart(el, {
       bars: ratios.histogram.map((b) => ({ label: b.bin.startsWith("optimal") ? "1.0" : b.bin.split("-")[1], value: b.count })),
       yLabel: "instances", xLabel: "greedy / optimal (each bar counts ratios up to its label)",
@@ -1057,66 +1684,36 @@ function renderExperiments() {
     table: { headers: ["Ratio bin", "Instances"], rows: ratios.histogram.map((b) => [b.bin, b.count]) },
   });
 
-  const last = C.dijkstra[C.dijkstra.length - 1];
+  const last = BF[BF.length - 1];
   chartCard(grid, {
-    title: "Dijkstra grows almost linearly with the road network",
-    takeaway: `${last.dijkstra_ms} ms per run on ${fmtInt(last.vertices)} vertices and ${fmtInt(last.edges)} roads. ` +
-      `Time divided by (V+E) log V stays between ${Math.min(...C.dijkstra.map((x) => x.ns_per_unit))} and ` +
-      `${Math.max(...C.dijkstra.map((x) => x.ns_per_unit))} ns, as O((V+E) log V) predicts.`,
-    build: (el) => lineChart(el, {
-      series: [{ name: "Dijkstra", color: METHOD_COLOR.kcenter, points: C.dijkstra.map((x) => [x.vertices + x.edges, x.dijkstra_ms]) }],
-      xLabel: "graph size V + E", yLabel: "ms per run", yMin: 0, valueFormat: (v) => `${v} ms`,
-    }),
-    table: { headers: ["Towns", "V", "E", "ms per run", "ns per (V+E)logV"], rows: C.dijkstra.map((x) => [x.communities, x.vertices, x.edges, x.dijkstra_ms, x.ns_per_unit]) },
-  });
-
-  const ap = C.allpairs[C.allpairs.length - 1];
-  chartCard(grid, {
-    title: "All-pairs travel times: Floyd-Warshall vs repeated Dijkstra",
-    takeaway: `At ${ap.vertices} vertices Floyd-Warshall took ${fmtInt(ap.floyd_warshall_ms)} ms, ` +
-      `${(ap.floyd_warshall_ms / ap.repeated_dijkstra_ms).toFixed(1)}x longer than running Dijkstra from every vertex. ` +
-      `On sparse road networks, V Dijkstra runs beat O(V^3).`,
-    legend: [{ name: "Floyd-Warshall", color: METHOD_COLOR.kmedian }, { name: "Dijkstra from every vertex", color: METHOD_COLOR.kcenter }],
+    title: "Brute force slows down quickly as k grows",
+    takeaway: `For k = ${last.k} on ${last.towns} towns, brute force checked ${fmtInt(last.site_sets)} site sets in ` +
+      `${last.brute_force_ms} ms; greedy took ${last.greedy_ms} ms.`,
+    legend: [{ name: "Brute force", color: OPTIMAL }, { name: "Greedy", color: GREEDY }],
     build: (el) => lineChart(el, {
       series: [
-        { name: "Floyd-Warshall", color: METHOD_COLOR.kmedian, points: C.allpairs.map((x) => [x.vertices, x.floyd_warshall_ms]) },
-        { name: "Repeated Dijkstra", color: METHOD_COLOR.kcenter, points: C.allpairs.map((x) => [x.vertices, x.repeated_dijkstra_ms]) },
+        { name: "Brute force", color: OPTIMAL, points: BF.map((x) => [x.k, x.brute_force_ms]) },
+        { name: "Greedy", color: GREEDY, points: BF.map((x) => [x.k, x.greedy_ms]) },
       ],
-      xLabel: "vertices V", yLabel: "ms (log scale)", yLog: true, valueFormat: (v) => `${v} ms`,
-    }),
-    table: { headers: ["V", "E", "Floyd-Warshall ms", "Dijkstra x V ms"], rows: C.allpairs.map((x) => [x.vertices, x.edges, x.floyd_warshall_ms, x.repeated_dijkstra_ms]) },
-  });
-
-  const bf = C.bruteforce[C.bruteforce.length - 1];
-  chartCard(grid, {
-    title: "Exact placement explodes as k grows",
-    takeaway: `For k = ${bf.k} on ${bf.towns} towns, brute force checked ${fmtInt(bf.site_sets)} site sets in ` +
-      `${fmtInt(bf.brute_force_ms)} ms; greedy took ${bf.greedy_ms} ms and was within ${(bf.greedy_radius / bf.optimal_radius).toFixed(2)}x of optimal.`,
-    legend: [{ name: "Brute force", color: METHOD_COLOR.kmedian }, { name: "Greedy", color: METHOD_COLOR.kcenter }],
-    build: (el) => lineChart(el, {
-      series: [
-        { name: "Brute force", color: METHOD_COLOR.kmedian, points: C.bruteforce.map((x) => [x.k, x.brute_force_ms]) },
-        { name: "Greedy", color: METHOD_COLOR.kcenter, points: C.bruteforce.map((x) => [x.k, x.greedy_ms]) },
-      ],
-      xLabel: "new clinics (k)", yLabel: "ms (log scale)", yLog: true, xTicks: C.bruteforce.map((x) => x.k), valueFormat: (v) => `${v} ms`,
+      xLabel: "new clinics (k)", yLabel: "ms (log scale)", yLog: true, xTicks: BF.map((x) => x.k), valueFormat: (v) => `${v} ms`,
     }),
     table: {
       headers: ["k", "site sets", "brute force ms", "greedy ms", "optimal min", "greedy min"],
-      rows: C.bruteforce.map((x) => [x.k, fmtInt(x.site_sets), x.brute_force_ms, x.greedy_ms, x.optimal_radius, x.greedy_radius]),
+      rows: BF.map((x) => [x.k, fmtInt(x.site_sets), x.brute_force_ms, x.greedy_ms, x.optimal_radius, x.greedy_radius]),
     },
   });
 
   chartCard(grid, {
-    title: "Opening 5 community health centers",
-    takeaway: `At the k-center sites, rural patients' cheapest care drops from ${money0(D[0].rural_mean_cost)} to ` +
-      `${money0(D[1].rural_mean_cost)} and their trip from ${D[0].rural_mean_minutes} to ${D[1].rural_mean_minutes} minutes. ` +
-      `The k-median sites help the average resident more (${D[2].avg_minutes} min) but leave the worst-off town at ${D[2].worst_minutes} min.`,
-    legend: [{ name: "Current", color: NEUTRAL }, { name: "+5 at k-center sites", color: METHOD_COLOR.kcenter }, { name: "+5 at k-median sites", color: METHOD_COLOR.kmedian }],
+    title: `Opening ${kNew} community health centers`,
+    takeaway: `At the optimal sites the worst trip falls from ${D[0].worst_minutes} to ${D[2].worst_minutes} minutes and ` +
+      `rural patients' cheapest care from ${money0(D[0].rural_mean_cost)} to ${money0(D[2].rural_mean_cost)}. ` +
+      `Greedy's sites reach more residents within 30 minutes (${D[1].pct_residents_within_30}%).`,
+    legend: [{ name: "Current", color: NEUTRAL }, { name: `+${kNew} at greedy sites`, color: GREEDY }, { name: `+${kNew} at optimal sites`, color: OPTIMAL }],
     build: (el) => barChart(el, {
       bars: [
         { label: "Current", value: D[0].rural_mean_cost, color: NEUTRAL },
-        { label: "k-center", value: D[1].rural_mean_cost, color: METHOD_COLOR.kcenter },
-        { label: "k-median", value: D[2].rural_mean_cost, color: METHOD_COLOR.kmedian },
+        { label: "Greedy", value: D[1].rural_mean_cost, color: GREEDY },
+        { label: "Optimal", value: D[2].rural_mean_cost, color: OPTIMAL },
       ],
       yLabel: "rural patient's best total ($)", valueFormat: (v) => money0(v),
     }),

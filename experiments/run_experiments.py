@@ -1,24 +1,26 @@
 """Run every experiment in report section 6 and save the results.
 
-    python -m experiments.run_experiments          full run (about a minute)
-    python -m experiments.run_experiments --quick  smaller sizes, for a fast check
+    python -m experiments.run_experiments          full run (a few seconds)
+    python -m experiments.run_experiments --quick  smaller sample, for a fast check
 
 Outputs go to experiments/results/:
     sim_*.csv      raw tables, one per experiment
     summary.json   everything the web app's Experiments tab and the report use
     figures/*.png  charts (only if matplotlib is installed: pip install matplotlib)
 
+Every region has at most 20 towns, the same size as the web app.
+
 Simulations
 -----------
-A  Patient affordability: 5,000 synthetic patients, nearest vs cheapest clinic,
-   by insurance type and urban/rural, plus sensitivity to the value of time.
-B  Clinic placement quality: greedy k-center vs greedy k-median vs random as k
-   grows, and greedy's measured approximation ratio against brute force on
-   100 random small regions.
-C  Runtime scaling: Dijkstra vs graph size, Floyd-Warshall vs repeated
-   Dijkstra, and brute force vs greedy as k grows.
-D  Before/after: open 5 community health centers at the greedy sites and
-   re-run the patient simulation.
+A  Patient affordability: 2,000 synthetic patients in the 20-town region,
+   nearest clinic vs cheapest clinic, by insurance type and urban/rural, plus
+   sensitivity to the value of travel time.
+B  Clinic placement quality: greedy k-center vs the brute-force optimum for
+   k = 0..5 on the 20-town region, and greedy's approximation ratio on 100
+   random regions of 10 to 20 towns.
+C  Running time: brute force vs greedy as k grows on the 20-town region.
+D  Before/after: open 3 community health centers at the greedy sites and at
+   the optimal sites, then re-run the patient simulation.
 
 All randomness is seeded, so results are reproducible. Runtimes depend on
 the computer.
@@ -43,9 +45,9 @@ if str(ROOT) not in sys.path:                      # allow "python experiments/r
     sys.path.insert(0, str(ROOT))
 
 from algorithms.facility_location import (brute_force_k_center, facility_distances,  # noqa: E402
-                                          greedy_k_center, greedy_k_median, random_placement)
+                                          greedy_k_center)
 from algorithms.selection import median                                               # noqa: E402
-from algorithms.shortest_paths import dijkstra, floyd_warshall                         # noqa: E402
+from algorithms.shortest_paths import dijkstra                                         # noqa: E402
 from careaccess.generator import DEFAULT_SEED, build_preset, generate_region           # noqa: E402
 from careaccess.planner import access_metrics                                          # noqa: E402
 from careaccess.recommender import nearest_option, rank_options, score_clinics         # noqa: E402
@@ -54,6 +56,8 @@ from careaccess.region import INSURANCE_TYPES, Clinic, Region, Road             
 RESULTS_DIR = ROOT / "experiments" / "results"
 TIME_VALUE = 0.50                    # $ per minute of travel (base case)
 THRESHOLD = 30.0                     # "within 30 minutes of care"
+K_MAX = 5                            # same limit as the web app's planner
+NEW_CLINICS = 3                      # clinics opened in simulation D
 NEW_CLINIC_FEES = {"private": 30.0, "medicare": 20.0, "medicaid": 0.0, "uninsured": 30.0}
 
 
@@ -176,49 +180,42 @@ def sim_a(region: Region, n_patients: int, seed: int) -> dict:
 
 
 # ======================================================= simulation B
-def sim_b_curve(region: Region, k_max: int, random_trials: int) -> List[dict]:
-    """Access metrics as k grows. Greedy choices are nested, so the k-site answer
-    is the first k sites of the k_max run."""
-    print(f"[B] Placement quality on the default region, k = 0..{k_max} ...")
+def sim_b_curve(region: Region) -> List[dict]:
+    """Greedy against the exact optimum for k = 0..K_MAX on one region."""
+    print(f"[B] Greedy vs optimal on the 20-town region, k = 0..{K_MAX} ...")
     graph, towns, clinics = region.build_graph(), region.community_ids, region.clinic_ids
-    center = greedy_k_center(graph, towns, clinics, k_max).sites
-    med = greedy_k_median(graph, towns, region.populations, clinics, k_max).sites
     rows = []
-    for k in range(k_max + 1):
+    for k in range(K_MAX + 1):
+        greedy, g_ms = timed(greedy_k_center, graph, towns, clinics, k, repeat=20)
+        best, b_ms = timed(brute_force_k_center, graph, towns, clinics, k)
         row = {"k": k}
-        for label, sites in (("kcenter", center[:k]), ("kmedian", med[:k])):
-            m = access_metrics(region, facility_distances(graph, towns, clinics + sites), THRESHOLD)
+        for label, result, ms in (("greedy", greedy, g_ms), ("optimal", best, b_ms)):
+            m = access_metrics(region, result.distance, THRESHOLD)
             row[f"{label}_max"] = r(m.max_minutes, 1)
             row[f"{label}_avg"] = r(m.avg_minutes, 1)
             row[f"{label}_within"] = r(m.pct_within, 1)
-        rand = [access_metrics(region, random_placement(graph, towns, clinics, k,
-                                                         random.Random(1000 * k + t)).distance,
-                               THRESHOLD) for t in range(random_trials)]
-        row["random_max"] = r(mean(m.max_minutes for m in rand), 1)
-        row["random_avg"] = r(mean(m.avg_minutes for m in rand), 1)
-        row["random_within"] = r(mean(m.pct_within for m in rand), 1)
+            row[f"{label}_ms"] = r(ms, 3)
+            row[f"{label}_sites"] = " ".join(region.label(x) for x in result.sites)
+        row["ratio"] = r(row["greedy_max"] / row["optimal_max"] if row["optimal_max"] else 1.0, 3)
         rows.append(row)
     write_csv("sim_b_k_curve.csv", rows)
     return rows
 
 
 def sim_b_ratios(n_regions: int, seed: int) -> dict:
-    print(f"[B] Approximation ratio on {n_regions} random small regions (brute force) ...")
+    print(f"[B] Approximation ratio on {n_regions} random regions of 10-20 towns ...")
     rng = random.Random(seed)
     rows = []
     for trial in range(n_regions):
-        region = generate_region(seed=seed + trial, n_communities=rng.randint(12, 20),
-                                 n_clinics=rng.randint(1, 3))
+        region = generate_region(seed=seed + trial, n_communities=rng.randint(10, 20),
+                                 n_clinics=rng.randint(2, 4))
         graph, towns, clinics = region.build_graph(), region.community_ids, region.clinic_ids
         for k in (1, 2, 3):
             greedy = greedy_k_center(graph, towns, clinics, k).radius
             optimal = brute_force_k_center(graph, towns, clinics, k).radius
-            rand = random_placement(graph, towns, clinics, k, random.Random(trial * 10 + k)).radius
             rows.append({"region_seed": seed + trial, "towns": len(towns), "k": k,
                          "greedy_radius": r(greedy, 1), "optimal_radius": r(optimal, 1),
-                         "random_radius": r(rand, 1),
-                         "greedy_ratio": r(greedy / optimal if optimal else 1.0, 4),
-                         "random_ratio": r(rand / optimal if optimal else 1.0, 4)})
+                         "greedy_ratio": r(greedy / optimal if optimal else 1.0, 4)})
     write_csv("sim_b_ratios.csv", rows)
 
     ratios = [x["greedy_ratio"] for x in rows]
@@ -234,61 +231,32 @@ def sim_b_ratios(n_regions: int, seed: int) -> dict:
                      "mean_greedy_ratio": r(mean(x["greedy_ratio"] for x in sub), 3),
                      "max_greedy_ratio": r(max(x["greedy_ratio"] for x in sub), 3),
                      "pct_greedy_optimal": r(100.0 * sum(1 for x in sub
-                                                         if x["greedy_ratio"] <= 1 + 1e-9) / len(sub), 1),
-                     "mean_random_ratio": r(mean(x["random_ratio"] for x in sub), 3)})
+                                                         if x["greedy_ratio"] <= 1 + 1e-9) / len(sub), 1)})
     return {
         "instances": len(rows),
         "mean_ratio": r(mean(ratios), 3),
         "median_ratio": r(median(ratios), 3),
         "max_ratio": r(max(ratios), 3),
         "pct_optimal": r(100.0 * histogram[0]["count"] / len(ratios), 1),
-        "mean_random_ratio": r(mean(x["random_ratio"] for x in rows), 3),
         "histogram": histogram,
         "by_k": by_k,
     }
 
 
 # ======================================================= simulation C
-def sim_c(quick: bool) -> dict:
-    print("[C] Runtime scaling ...")
-    sizes = (50, 100, 200, 400) if quick else (50, 100, 200, 400, 800, 1600)
-    dijkstra_rows = []
-    for n in sizes:
-        region = generate_region(seed=DEFAULT_SEED, n_communities=n, n_clinics=max(2, n // 10))
-        graph = region.build_graph()
-        sources = random.Random(n).sample(graph.nodes(), 20)
-        start = time.perf_counter()
-        for s in sources:
-            dijkstra(graph, s)
-        ms = (time.perf_counter() - start) * 1000.0 / len(sources)
-        _, greedy_ms = timed(greedy_k_center, graph, region.community_ids, region.clinic_ids, 5)
-        v, e = graph.num_nodes, graph.num_edges
-        dijkstra_rows.append({"communities": n, "vertices": v, "edges": e, "dijkstra_ms": r(ms, 3),
-                              "ns_per_unit": r(ms * 1e6 / ((v + e) * math.log2(v)), 1),
-                              "greedy_k5_ms": r(greedy_ms, 2)})
-    write_csv("sim_c_dijkstra.csv", dijkstra_rows)
-
-    allpairs_rows = []
-    for n in ((25, 50, 100) if quick else (25, 50, 100, 200, 400)):
-        region = generate_region(seed=DEFAULT_SEED, n_communities=n, n_clinics=max(2, n // 10))
-        graph = region.build_graph()
-        _, fw_ms = timed(floyd_warshall, graph)
-        _, dj_ms = timed(lambda g: {u: dijkstra(g, u)[0] for u in g.nodes()}, graph)
-        allpairs_rows.append({"vertices": graph.num_nodes, "edges": graph.num_edges,
-                              "floyd_warshall_ms": r(fw_ms, 1), "repeated_dijkstra_ms": r(dj_ms, 1)})
-    write_csv("sim_c_allpairs.csv", allpairs_rows)
-
-    region = generate_region(seed=DEFAULT_SEED, n_communities=20 if quick else 28, n_clinics=2)
+def sim_c(region: Region, k_max: int) -> List[dict]:
+    """Brute force examines C(n, k) site sets; greedy needs k Dijkstra runs."""
+    print(f"[C] Running time: brute force vs greedy, k = 1..{k_max} ...")
     graph, towns, clinics = region.build_graph(), region.community_ids, region.clinic_ids
-    brute_rows = []
-    for k in range(1, (4 if quick else 6) + 1):
+    rows = []
+    for k in range(1, k_max + 1):
         brute, bf_ms = timed(brute_force_k_center, graph, towns, clinics, k)
-        greedy, g_ms = timed(greedy_k_center, graph, towns, clinics, k, repeat=5)
-        brute_rows.append({"k": k, "towns": len(towns), "site_sets": math.comb(len(towns), k),
-                           "brute_force_ms": r(bf_ms, 1), "greedy_ms": r(g_ms, 3),
-                           "optimal_radius": r(brute.radius, 1), "greedy_radius": r(greedy.radius, 1)})
-    write_csv("sim_c_bruteforce.csv", brute_rows)
-    return {"dijkstra": dijkstra_rows, "allpairs": allpairs_rows, "bruteforce": brute_rows}
+        greedy, g_ms = timed(greedy_k_center, graph, towns, clinics, k, repeat=20)
+        rows.append({"k": k, "towns": len(towns), "site_sets": math.comb(len(towns), k),
+                     "brute_force_ms": r(bf_ms, 2), "greedy_ms": r(g_ms, 3),
+                     "optimal_radius": r(brute.radius, 1), "greedy_radius": r(greedy.radius, 1)})
+    write_csv("sim_c_bruteforce.csv", rows)
+    return rows
 
 
 # ======================================================= simulation D
@@ -311,11 +279,10 @@ def sim_d(region: Region, patients: List[dict], k: int) -> List[dict]:
     graph, towns, clinics = region.build_graph(), region.community_ids, region.clinic_ids
     scenarios = [
         ("Current clinics", region),
-        (f"+{k} at greedy k-center sites",
-         with_new_clinics(region, greedy_k_center(graph, towns, clinics, k).sites, "C")),
-        (f"+{k} at greedy k-median sites",
-         with_new_clinics(region, greedy_k_median(graph, towns, region.populations,
-                                                  clinics, k).sites, "M")),
+        (f"+{k} at greedy sites",
+         with_new_clinics(region, greedy_k_center(graph, towns, clinics, k).sites, "G")),
+        (f"+{k} at optimal sites",
+         with_new_clinics(region, brute_force_k_center(graph, towns, clinics, k).sites, "O")),
     ]
     rows = []
     for label, reg in scenarios:
@@ -340,19 +307,21 @@ def sim_d(region: Region, patients: List[dict], k: int) -> List[dict]:
 # ================================================================ main
 def main(argv: List[str] = None) -> dict:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--quick", action="store_true", help="smaller sizes for a fast check")
+    parser.add_argument("--quick", action="store_true", help="smaller sample for a fast check")
     args = parser.parse_args(argv)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for old in ("sim_c_dijkstra.csv", "sim_c_allpairs.csv"):        # from the earlier, larger version
+        (RESULTS_DIR / old).unlink(missing_ok=True)
     started = time.perf_counter()
     region = build_preset("default", DEFAULT_SEED)
     graph = region.build_graph()
 
-    a = sim_a(region, 1500 if args.quick else 5000, seed=2026)
-    curve = sim_b_curve(region, k_max=10, random_trials=10 if args.quick else 30)
+    a = sim_a(region, 500 if args.quick else 2000, seed=2026)
+    curve = sim_b_curve(region)
     ratios = sim_b_ratios(30 if args.quick else 100, seed=5000)
-    c = sim_c(args.quick)
-    d = sim_d(region, a["_patients"], k=5)
+    c = sim_c(region, 5 if args.quick else 7)
+    d = sim_d(region, a["_patients"], k=NEW_CLINICS)
 
     summary = {
         "generated": datetime.now().isoformat(timespec="seconds"),
@@ -361,11 +330,11 @@ def main(argv: List[str] = None) -> dict:
         "region": {"description": region.description, "communities": len(region.communities),
                    "clinics": len(region.clinics), "vertices": graph.num_nodes,
                    "roads": graph.num_edges, "population": region.total_population},
-        "settings": {"time_value": TIME_VALUE, "threshold": THRESHOLD,
-                     "new_clinic_fees": NEW_CLINIC_FEES},
+        "settings": {"time_value": TIME_VALUE, "threshold": THRESHOLD, "k_max": K_MAX,
+                     "new_clinics": NEW_CLINICS, "new_clinic_fees": NEW_CLINIC_FEES},
         "sim_a": {k: v for k, v in a.items() if not k.startswith("_")},
         "sim_b": {"k_curve": curve, "ratios": ratios},
-        "sim_c": c,
+        "sim_c": {"bruteforce": c},
         "sim_d": d,
     }
     summary["runtime_seconds"] = r(time.perf_counter() - started, 1)

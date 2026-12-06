@@ -6,7 +6,8 @@ seed: the same seed always gives the same region.
 
 The generator builds in the access patterns described in the project brief:
 
-* a dense main city, a small city and many scattered rural towns;
+* a main city, a small city and scattered rural towns (at most 20 towns,
+  so the map stays readable and brute force stays fast);
 * most clinics (especially hospitals and free clinics) in urban areas,
   which leaves rural towns with long trips;
 * different payment rules per clinic type, so the nearest clinic is often
@@ -31,8 +32,10 @@ from careaccess.region import Clinic, Community, Region, Road
 
 # ------------------------------------------------------------------ geography
 REGION_MILES = 100.0                              # the region is a 100 x 100 mile square
-MAIN_CITY = (56.0, 47.0, 6.5)                     # centre x, centre y, spread (std dev, miles)
-SMALL_CITY = (20.0, 78.0, 3.5)
+MAX_TOWNS = 20                                    # every region has at most 20 towns
+MIN_SEPARATION = 9.0                              # miles between towns, so map icons never overlap
+MAIN_CITY = (56.0, 47.0, 8.0)                     # centre x, centre y, spread (std dev, miles)
+SMALL_CITY = (22.0, 76.0, 5.0)
 MAIN_CITY_SHARE = 0.30                            # share of communities in each cluster;
 SMALL_CITY_SHARE = 0.10                           # the rest are rural towns
 
@@ -96,12 +99,7 @@ _NAME_SUFFIXES = ["ton", "ville", "field", "brook", "dale", "wood", "ford", "por
 
 # ---------------------------------------------------------------------- presets
 PRESETS: Dict[str, dict] = {
-    "default": {"label": "Default region - 120 towns, 14 clinics",
-                "n_communities": 120, "n_clinics": 14},
-    "small": {"label": "Small region - 18 towns (brute force allowed)",
-              "n_communities": 18, "n_clinics": 3},
-    "large": {"label": "Large region - 300 towns, 28 clinics",
-              "n_communities": 300, "n_clinics": 28},
+    "default": {"label": "Region - 20 towns, 5 clinics", "n_communities": 20, "n_clinics": 5},
     "toy_patient": {"label": "Toy example 1 - patient routing (report)", "toy": True},
     "toy_line": {"label": "Toy example 2 - clinic placement (report)", "toy": True},
 }
@@ -123,15 +121,15 @@ def build_preset(preset: str, seed: int = DEFAULT_SEED) -> Region:
 
 
 # ------------------------------------------------------------------- generator
-def generate_region(seed: int = DEFAULT_SEED, n_communities: int = 120,
-                    n_clinics: int = 14) -> Region:
+def generate_region(seed: int = DEFAULT_SEED, n_communities: int = 20,
+                    n_clinics: int = 5) -> Region:
     """Generate a reproducible synthetic region.
 
     Time: O(n^2) in the number of communities (separation checks, Prim's
     MST and nearest-neighbour search), plus O(m) for m clinics.
     """
-    if n_communities < 2:
-        raise ValueError("a region needs at least 2 communities")
+    if not 2 <= n_communities <= MAX_TOWNS:
+        raise ValueError(f"a region needs between 2 and {MAX_TOWNS} communities")
     rng = random.Random(seed)
 
     communities = _make_communities(rng, n_communities)
@@ -162,10 +160,10 @@ def _make_communities(rng: random.Random, n: int) -> List[Community]:
         if count == 0:
             continue
         if cluster is None:
-            min_sep = 0.45 * math.sqrt(REGION_MILES ** 2 / count)
+            min_sep = max(MIN_SEPARATION, 0.45 * math.sqrt(REGION_MILES ** 2 / count))
         else:
             cluster_area = math.pi * (2 * cluster[2]) ** 2
-            min_sep = 0.45 * math.sqrt(cluster_area / count)
+            min_sep = max(MIN_SEPARATION, 0.45 * math.sqrt(cluster_area / count))
         for _ in range(count):
             x, y = _sample_point(rng, cluster, points, min_sep)
             points.append((x, y))
@@ -185,7 +183,7 @@ def _sample_point(rng: random.Random, cluster: Optional[Tuple[float, float, floa
                   points: Sequence[Tuple[float, float]], min_sep: float,
                   max_tries: int = 300) -> Tuple[float, float]:
     """Rejection-sample a point that keeps ``min_sep`` miles from existing points."""
-    lo, hi = 2.0, REGION_MILES - 2.0
+    lo, hi = 5.0, REGION_MILES - 5.0
     x = y = 0.0
     for _ in range(max_tries):
         if cluster is None:
